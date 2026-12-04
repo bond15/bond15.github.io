@@ -1,0 +1,217 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Revive.gen.unscoped</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<nav><a href="index.html">Home</a><a href="modules.html">All modules</a><span>Revive.gen.unscoped</span></nav>
+<main><h1><code>Revive.gen.unscoped</code></h1><p class="d">Source: <code>Revive/gen/unscoped.v</code></p><pre class="src"><span class="ln" id="L1"><a href="#L1">1</a></span><span class="com">(** * Autosubst Header for Unnamed Syntax</span>
+<span class="ln" id="L2"><a href="#L2">2</a></span>
+<span class="ln" id="L3"><a href="#L3">3</a></span><span class="com">Version: December 11, 2019.</span>
+<span class="ln" id="L4"><a href="#L4">4</a></span><span class="com"> *)</span>
+<span class="ln" id="L5"><a href="#L5">5</a></span>
+<span class="ln" id="L6"><a href="#L6">6</a></span><span class="com">(* Adrian:</span>
+<span class="ln" id="L7"><a href="#L7">7</a></span><span class="com"> I changed this library a bit to work better with my generated code.</span>
+<span class="ln" id="L8"><a href="#L8">8</a></span><span class="com"> 1. I use nat directly instead of defining fin to be nat and using Some/None as S/O</span>
+<span class="ln" id="L9"><a href="#L9">9</a></span><span class="com"> 2. I removed the &quot;s, sigma&quot; notation for scons because it interacts with dependent function types &quot;forall x, A&quot;*)</span>
+<span class="ln" id="L10"><a href="#L10">10</a></span><span class="kw">Require</span> <span class="kw">Import</span> Revive.gen.core.
+<span class="ln" id="L11"><a href="#L11">11</a></span><span class="kw">Require</span> <span class="kw">Import</span> Setoid Morphisms Relation_Definitions.
+<span class="ln" id="L12"><a href="#L12">12</a></span>
+<span class="ln" id="L13"><a href="#L13">13</a></span><span class="kw">Definition</span> <a id="ap" class="def" href="#ap">ap</a> {X Y} (f : X -&gt; Y) {x y : X} (p : x = y) : f x = f y :=
+<span class="ln" id="L14"><a href="#L14">14</a></span>  <span class="kw">match</span> p <span class="kw">with</span> eq_refl =&gt; eq_refl <span class="kw">end</span>.
+<span class="ln" id="L15"><a href="#L15">15</a></span>
+<span class="ln" id="L16"><a href="#L16">16</a></span><span class="kw">Definition</span> <a id="apc" class="def" href="#apc">apc</a> {X Y} {f g : X -&gt; Y} {x y : X} (p : f = g) (q : x = y) : f x = g y :=
+<span class="ln" id="L17"><a href="#L17">17</a></span>  <span class="kw">match</span> q <span class="kw">with</span> eq_refl =&gt; <span class="kw">match</span> p <span class="kw">with</span> eq_refl =&gt; eq_refl <span class="kw">end</span> <span class="kw">end</span>.
+<span class="ln" id="L18"><a href="#L18">18</a></span>
+<span class="ln" id="L19"><a href="#L19">19</a></span><span class="com">(** ** Primitives of the Sigma Calculus. *)</span>
+<span class="ln" id="L20"><a href="#L20">20</a></span>
+<span class="ln" id="L21"><a href="#L21">21</a></span><span class="kw">Definition</span> <a id="shift" class="def" href="#shift">shift</a>  := S.
+<span class="ln" id="L22"><a href="#L22">22</a></span>
+<span class="ln" id="L23"><a href="#L23">23</a></span><span class="kw">Definition</span> <a id="var_zero" class="def" href="#var_zero">var_zero</a> := 0.
+<span class="ln" id="L24"><a href="#L24">24</a></span>
+<span class="ln" id="L25"><a href="#L25">25</a></span><span class="kw">Definition</span> <a id="id" class="def" href="#id">id</a> {X} := @Datatypes.id X.
+<span class="ln" id="L26"><a href="#L26">26</a></span>
+<span class="ln" id="L27"><a href="#L27">27</a></span><span class="kw">Definition</span> <a id="scons" class="def" href="#scons">scons</a> {X: <span class="kw">Type</span>} (x : X) (xi : nat -&gt; X) :=
+<span class="ln" id="L28"><a href="#L28">28</a></span>  <span class="kw">fun</span> n =&gt; <span class="kw">match</span> n <span class="kw">with</span>
+<span class="ln" id="L29"><a href="#L29">29</a></span>        | 0 =&gt; x
+<span class="ln" id="L30"><a href="#L30">30</a></span>        | S n =&gt; xi n
+<span class="ln" id="L31"><a href="#L31">31</a></span>        <span class="kw">end</span>.
+<span class="ln" id="L32"><a href="#L32">32</a></span>
+<span class="ln" id="L33"><a href="#L33">33</a></span>#[ export ]
+<span class="ln" id="L34"><a href="#L34">34</a></span><span class="kw">Hint</span> <span class="kw">Opaque</span> <a class="ref" href="Revive.gen.unscoped.html#scons">scons</a> : <span class="tac">rewrite</span>.
+<span class="ln" id="L35"><a href="#L35">35</a></span>
+<span class="ln" id="L36"><a href="#L36">36</a></span><span class="com">(** ** Type Class Instances for Notation</span>
+<span class="ln" id="L37"><a href="#L37">37</a></span><span class="com">Required to make notation work. *)</span>
+<span class="ln" id="L38"><a href="#L38">38</a></span>
+<span class="ln" id="L39"><a href="#L39">39</a></span><span class="com">(** *** Type classes for renamings. *)</span>
+<span class="ln" id="L40"><a href="#L40">40</a></span>
+<span class="ln" id="L41"><a href="#L41">41</a></span><span class="kw">Class</span> <a id="Ren1" class="def" href="#Ren1">Ren1</a> (X1  : <span class="kw">Type</span>) (Y Z : <span class="kw">Type</span>) :=
+<span class="ln" id="L42"><a href="#L42">42</a></span>  ren1 : X1 -&gt; Y -&gt; Z.
+<span class="ln" id="L43"><a href="#L43">43</a></span>
+<span class="ln" id="L44"><a href="#L44">44</a></span><span class="kw">Class</span> <a id="Ren2" class="def" href="#Ren2">Ren2</a> (X1 X2 : <span class="kw">Type</span>) (Y Z : <span class="kw">Type</span>) :=
+<span class="ln" id="L45"><a href="#L45">45</a></span>  ren2 : X1 -&gt; X2 -&gt; Y -&gt; Z.
+<span class="ln" id="L46"><a href="#L46">46</a></span>
+<span class="ln" id="L47"><a href="#L47">47</a></span><span class="kw">Class</span> <a id="Ren3" class="def" href="#Ren3">Ren3</a> (X1 X2 X3 : <span class="kw">Type</span>) (Y Z : <span class="kw">Type</span>) :=
+<span class="ln" id="L48"><a href="#L48">48</a></span>  ren3 : X1 -&gt; X2 -&gt; X3 -&gt; Y -&gt; Z.
+<span class="ln" id="L49"><a href="#L49">49</a></span>
+<span class="ln" id="L50"><a href="#L50">50</a></span><span class="kw">Class</span> <a id="Ren4" class="def" href="#Ren4">Ren4</a> (X1 X2 X3 X4 : <span class="kw">Type</span>) (Y Z : <span class="kw">Type</span>) :=
+<span class="ln" id="L51"><a href="#L51">51</a></span>  ren4 : X1 -&gt; X2 -&gt; X3 -&gt; X4 -&gt; Y -&gt; Z.
+<span class="ln" id="L52"><a href="#L52">52</a></span>
+<span class="ln" id="L53"><a href="#L53">53</a></span><span class="kw">Class</span> <a id="Ren5" class="def" href="#Ren5">Ren5</a> (X1 X2 X3 X4 X5 : <span class="kw">Type</span>) (Y Z : <span class="kw">Type</span>) :=
+<span class="ln" id="L54"><a href="#L54">54</a></span>  ren5 : X1 -&gt; X2 -&gt; X3 -&gt; X4 -&gt; X5 -&gt; Y -&gt; Z.
+<span class="ln" id="L55"><a href="#L55">55</a></span>
+<span class="ln" id="L56"><a href="#L56">56</a></span><span class="kw">Module</span> RenNotations.
+<span class="ln" id="L57"><a href="#L57">57</a></span>  <span class="kw">Notation</span> <span class="str">&quot;s ⟨ xi1 ⟩&quot;</span> := (ren1 xi1 s) (at level 7, <span class="tac">left</span> associativity, format <span class="str">&quot;s  ⟨ xi1 ⟩&quot;</span>) : subst_scope.
+<span class="ln" id="L58"><a href="#L58">58</a></span>
+<span class="ln" id="L59"><a href="#L59">59</a></span>  <span class="kw">Notation</span> <span class="str">&quot;s ⟨ xi1 ; xi2 ⟩&quot;</span> := (ren2 xi1 xi2 s) (at level 7, <span class="tac">left</span> associativity, format <span class="str">&quot;s  ⟨ xi1 ; xi2 ⟩&quot;</span>) : subst_scope.
+<span class="ln" id="L60"><a href="#L60">60</a></span>
+<span class="ln" id="L61"><a href="#L61">61</a></span>  <span class="kw">Notation</span> <span class="str">&quot;s ⟨ xi1 ; xi2 ; xi3 ⟩&quot;</span> := (ren3 xi1 xi2 xi3 s) (at level 7, <span class="tac">left</span> associativity, format <span class="str">&quot;s  ⟨ xi1 ; xi2 ; xi3 ⟩&quot;</span>) : subst_scope.
+<span class="ln" id="L62"><a href="#L62">62</a></span>
+<span class="ln" id="L63"><a href="#L63">63</a></span>  <span class="kw">Notation</span> <span class="str">&quot;s ⟨ xi1 ; xi2 ; xi3 ; xi4 ⟩&quot;</span> := (ren4  xi1 xi2 xi3 xi4 s) (at level 7, <span class="tac">left</span> associativity, format <span class="str">&quot;s  ⟨ xi1 ; xi2 ; xi3 ; xi4 ⟩&quot;</span>) : subst_scope.
+<span class="ln" id="L64"><a href="#L64">64</a></span>
+<span class="ln" id="L65"><a href="#L65">65</a></span>  <span class="kw">Notation</span> <span class="str">&quot;s ⟨ xi1 ; xi2 ; xi3 ; xi4 ; xi5 ⟩&quot;</span> := (ren5  xi1 xi2 xi3 xi4 xi5 s) (at level 7, <span class="tac">left</span> associativity, format <span class="str">&quot;s  ⟨ xi1 ; xi2 ; xi3 ; xi4 ; xi5 ⟩&quot;</span>) : subst_scope.
+<span class="ln" id="L66"><a href="#L66">66</a></span>
+<span class="ln" id="L67"><a href="#L67">67</a></span>  <span class="kw">Notation</span> <span class="str">&quot;⟨ xi ⟩&quot;</span> := (ren1 xi) (at level 1, <span class="tac">left</span> associativity, format <span class="str">&quot;⟨ xi ⟩&quot;</span>) : fscope.
+<span class="ln" id="L68"><a href="#L68">68</a></span>
+<span class="ln" id="L69"><a href="#L69">69</a></span>  <span class="kw">Notation</span> <span class="str">&quot;⟨ xi1 ; xi2 ⟩&quot;</span> := (ren2 xi1 xi2) (at level 1, <span class="tac">left</span> associativity, format <span class="str">&quot;⟨ xi1 ; xi2 ⟩&quot;</span>) : fscope.
+<span class="ln" id="L70"><a href="#L70">70</a></span><span class="kw">End</span> RenNotations.
+<span class="ln" id="L71"><a href="#L71">71</a></span>
+<span class="ln" id="L72"><a href="#L72">72</a></span><span class="com">(** *** Type Classes for Substiution *)</span>
+<span class="ln" id="L73"><a href="#L73">73</a></span>
+<span class="ln" id="L74"><a href="#L74">74</a></span><span class="kw">Class</span> <a id="Subst1" class="def" href="#Subst1">Subst1</a> (X1 : <span class="kw">Type</span>) (Y Z: <span class="kw">Type</span>) :=
+<span class="ln" id="L75"><a href="#L75">75</a></span>  subst1 : X1 -&gt; Y -&gt; Z.
+<span class="ln" id="L76"><a href="#L76">76</a></span>
+<span class="ln" id="L77"><a href="#L77">77</a></span><span class="kw">Class</span> <a id="Subst2" class="def" href="#Subst2">Subst2</a> (X1 X2 : <span class="kw">Type</span>) (Y Z: <span class="kw">Type</span>) :=
+<span class="ln" id="L78"><a href="#L78">78</a></span>  subst2 : X1 -&gt; X2 -&gt; Y  -&gt; Z.
+<span class="ln" id="L79"><a href="#L79">79</a></span>
+<span class="ln" id="L80"><a href="#L80">80</a></span><span class="kw">Class</span> <a id="Subst3" class="def" href="#Subst3">Subst3</a> (X1 X2 X3 : <span class="kw">Type</span>) (Y Z: <span class="kw">Type</span>) :=
+<span class="ln" id="L81"><a href="#L81">81</a></span>  subst3 : X1 -&gt; X2 -&gt; X3 -&gt;  Y  -&gt; Z.
+<span class="ln" id="L82"><a href="#L82">82</a></span>
+<span class="ln" id="L83"><a href="#L83">83</a></span><span class="kw">Class</span> <a id="Subst4" class="def" href="#Subst4">Subst4</a> (X1 X2 X3 X4: <span class="kw">Type</span>) (Y Z: <span class="kw">Type</span>) :=
+<span class="ln" id="L84"><a href="#L84">84</a></span>  subst4 : X1 -&gt; X2 -&gt; X3 -&gt; X4 -&gt; Y  -&gt; Z.
+<span class="ln" id="L85"><a href="#L85">85</a></span>
+<span class="ln" id="L86"><a href="#L86">86</a></span><span class="kw">Class</span> <a id="Subst5" class="def" href="#Subst5">Subst5</a> (X1 X2 X3 X4 X5 : <span class="kw">Type</span>) (Y Z: <span class="kw">Type</span>) :=
+<span class="ln" id="L87"><a href="#L87">87</a></span>  subst5 : X1 -&gt; X2 -&gt; X3 -&gt; X4 -&gt; X5  -&gt; Y  -&gt; Z.
+<span class="ln" id="L88"><a href="#L88">88</a></span>
+<span class="ln" id="L89"><a href="#L89">89</a></span><span class="kw">Module</span> SubstNotations.
+<span class="ln" id="L90"><a href="#L90">90</a></span>  <span class="kw">Notation</span> <span class="str">&quot;s [ sigma ]&quot;</span> := (subst1 sigma s) (at level 7, <span class="tac">left</span> associativity, format <span class="str">&quot;s &#x27;/&#x27; [ sigma ]&quot;</span>) : subst_scope.
+<span class="ln" id="L91"><a href="#L91">91</a></span>
+<span class="ln" id="L92"><a href="#L92">92</a></span>  <span class="kw">Notation</span> <span class="str">&quot;s [ sigma ; tau ]&quot;</span> := (subst2 sigma tau s) (at level 7, <span class="tac">left</span> associativity, format <span class="str">&quot;s &#x27;/&#x27; [ sigma ; &#x27;/&#x27;  tau ]&quot;</span>) : subst_scope.
+<span class="ln" id="L93"><a href="#L93">93</a></span><span class="kw">End</span> SubstNotations.
+<span class="ln" id="L94"><a href="#L94">94</a></span>
+<span class="ln" id="L95"><a href="#L95">95</a></span><span class="com">(** *** Type Class for Variables *)</span>
+<span class="ln" id="L96"><a href="#L96">96</a></span>
+<span class="ln" id="L97"><a href="#L97">97</a></span><span class="kw">Class</span> <a id="Var" class="def" href="#Var">Var</a> X Y :=
+<span class="ln" id="L98"><a href="#L98">98</a></span>  ids : X -&gt; Y.
+<span class="ln" id="L99"><a href="#L99">99</a></span>
+<span class="ln" id="L100"><a href="#L100">100</a></span>#[export] <span class="kw">Instance</span> <a id="idsRen" class="def" href="#idsRen">idsRen</a> : <a class="ref" href="Revive.gen.unscoped.html#Var">Var</a> nat nat := <a class="ref" href="Revive.gen.unscoped.html#id">id</a>.
+<span class="ln" id="L101"><a href="#L101">101</a></span>
+<span class="ln" id="L102"><a href="#L102">102</a></span><span class="com">(** ** Proofs for the substitution primitives. *)</span>
+<span class="ln" id="L103"><a href="#L103">103</a></span>
+<span class="ln" id="L104"><a href="#L104">104</a></span><span class="kw">Arguments</span> <a class="ref" href="Revive.gen.core.html#funcomp">funcomp</a> {X Y Z} (g)%_fscope (f)%_fscope.
+<span class="ln" id="L105"><a href="#L105">105</a></span>
+<span class="ln" id="L106"><a href="#L106">106</a></span><span class="kw">Module</span> CombineNotations.
+<span class="ln" id="L107"><a href="#L107">107</a></span>  <span class="kw">Notation</span> <span class="str">&quot;f &gt;&gt; g&quot;</span> := (<a class="ref" href="Revive.gen.core.html#funcomp">funcomp</a> g f) (at level 50) : fscope.
+<span class="ln" id="L108"><a href="#L108">108</a></span>
+<span class="ln" id="L109"><a href="#L109">109</a></span>  <span class="kw">Notation</span> <span class="str">&quot;s .: sigma&quot;</span> := (<a class="ref" href="Revive.gen.unscoped.html#scons">scons</a> s sigma) (at level 55, sigma at next level, <span class="tac">right</span> associativity) : subst_scope.
+<span class="ln" id="L110"><a href="#L110">110</a></span>
+<span class="ln" id="L111"><a href="#L111">111</a></span>  #[ global ]
+<span class="ln" id="L112"><a href="#L112">112</a></span>  <span class="kw">Open</span> <span class="kw">Scope</span> fscope.
+<span class="ln" id="L113"><a href="#L113">113</a></span>  #[ global ]
+<span class="ln" id="L114"><a href="#L114">114</a></span>  <span class="kw">Open</span> <span class="kw">Scope</span> subst_scope.
+<span class="ln" id="L115"><a href="#L115">115</a></span><span class="kw">End</span> CombineNotations.
+<span class="ln" id="L116"><a href="#L116">116</a></span>
+<span class="ln" id="L117"><a href="#L117">117</a></span><span class="kw">Import</span> CombineNotations.
+<span class="ln" id="L118"><a href="#L118">118</a></span>
+<span class="ln" id="L119"><a href="#L119">119</a></span>
+<span class="ln" id="L120"><a href="#L120">120</a></span><span class="com">(** A generic lifting of a renaming. *)</span>
+<span class="ln" id="L121"><a href="#L121">121</a></span><span class="kw">Definition</span> <a id="up_ren" class="def" href="#up_ren">up_ren</a> (xi : nat -&gt; nat) :=
+<span class="ln" id="L122"><a href="#L122">122</a></span>  0 .: (xi &gt;&gt; S).
+<span class="ln" id="L123"><a href="#L123">123</a></span>
+<span class="ln" id="L124"><a href="#L124">124</a></span><span class="com">(** A generic proof that lifting of renamings composes. *)</span>
+<span class="ln" id="L125"><a href="#L125">125</a></span><span class="kw">Lemma</span> <a id="up_ren_ren" class="def" href="#up_ren_ren">up_ren_ren</a> (xi: nat -&gt; nat) (zeta : nat -&gt; nat) (rho: nat -&gt; nat) (E: <span class="kw">forall</span> x, (xi &gt;&gt; zeta) x = rho x) :
+<span class="ln" id="L126"><a href="#L126">126</a></span>  <span class="kw">forall</span> x, (<a class="ref" href="Revive.gen.unscoped.html#up_ren">up_ren</a> xi &gt;&gt; <a class="ref" href="Revive.gen.unscoped.html#up_ren">up_ren</a> zeta) x = <a class="ref" href="Revive.gen.unscoped.html#up_ren">up_ren</a> rho x.
+<span class="ln" id="L127"><a href="#L127">127</a></span><span class="kw">Proof</span>.
+<span class="ln" id="L128"><a href="#L128">128</a></span>  <span class="tac">intros</span> [|x].
+<span class="ln" id="L129"><a href="#L129">129</a></span>  - <span class="tac">reflexivity</span>.
+<span class="ln" id="L130"><a href="#L130">130</a></span>  - <span class="tac">unfold</span> <a class="ref" href="Revive.gen.unscoped.html#up_ren">up_ren</a>. <span class="tac">cbn</span>. <span class="tac">unfold</span> <a class="ref" href="Revive.gen.core.html#funcomp">funcomp</a>. <span class="tac">f_equal</span>. <span class="tac">apply</span> E.
+<span class="ln" id="L131"><a href="#L131">131</a></span><span class="kw">Qed</span>.
+<span class="ln" id="L132"><a href="#L132">132</a></span>
+<span class="ln" id="L133"><a href="#L133">133</a></span><span class="com">(** Eta laws. *)</span>
+<span class="ln" id="L134"><a href="#L134">134</a></span><span class="kw">Lemma</span> <a id="scons_eta&#x27;" class="def" href="#scons_eta&#x27;">scons_eta&#x27;</a> {T} (f : nat -&gt; T) :
+<span class="ln" id="L135"><a href="#L135">135</a></span>  pointwise_relation _ eq (f <a class="ref" href="Revive.gen.unscoped.html#var_zero">var_zero</a> .: (<a class="ref" href="Revive.gen.core.html#funcomp">funcomp</a> f <a class="ref" href="Revive.gen.unscoped.html#shift">shift</a>)) f.
+<span class="ln" id="L136"><a href="#L136">136</a></span><span class="kw">Proof</span>. <span class="tac">intros</span> x. <span class="tac">destruct</span> x; <span class="tac">reflexivity</span>. <span class="kw">Qed</span>.
+<span class="ln" id="L137"><a href="#L137">137</a></span>
+<span class="ln" id="L138"><a href="#L138">138</a></span><span class="kw">Lemma</span> <a id="scons_eta_id&#x27;" class="def" href="#scons_eta_id&#x27;">scons_eta_id&#x27;</a> :
+<span class="ln" id="L139"><a href="#L139">139</a></span>  pointwise_relation _ eq (<a class="ref" href="Revive.gen.unscoped.html#var_zero">var_zero</a> .: <a class="ref" href="Revive.gen.unscoped.html#shift">shift</a>) <a class="ref" href="Revive.gen.unscoped.html#id">id</a>.
+<span class="ln" id="L140"><a href="#L140">140</a></span><span class="kw">Proof</span>. <span class="tac">intros</span> x. <span class="tac">destruct</span> x; <span class="tac">reflexivity</span>. <span class="kw">Qed</span>.
+<span class="ln" id="L141"><a href="#L141">141</a></span>
+<span class="ln" id="L142"><a href="#L142">142</a></span><span class="kw">Lemma</span> <a id="scons_comp&#x27;" class="def" href="#scons_comp&#x27;">scons_comp&#x27;</a> (T: <span class="kw">Type</span>) {U} (s: T) (sigma: nat -&gt; T) (tau: T -&gt; U) :
+<span class="ln" id="L143"><a href="#L143">143</a></span>  pointwise_relation _ eq (<a class="ref" href="Revive.gen.core.html#funcomp">funcomp</a> tau (s .: sigma)) ((tau s) .: (<a class="ref" href="Revive.gen.core.html#funcomp">funcomp</a> tau sigma)).
+<span class="ln" id="L144"><a href="#L144">144</a></span><span class="kw">Proof</span>. <span class="tac">intros</span> x. <span class="tac">destruct</span> x; <span class="tac">reflexivity</span>. <span class="kw">Qed</span>.
+<span class="ln" id="L145"><a href="#L145">145</a></span>
+<span class="ln" id="L146"><a href="#L146">146</a></span><span class="com">(* Morphism for Setoid Rewriting. The only morphism that can be defined statically. *)</span>
+<span class="ln" id="L147"><a href="#L147">147</a></span>#[export] <span class="kw">Instance</span> <a id="scons_morphism" class="def" href="#scons_morphism">scons_morphism</a> {X: <span class="kw">Type</span>} :
+<span class="ln" id="L148"><a href="#L148">148</a></span>  Proper (eq ==&gt; pointwise_relation _ eq ==&gt; pointwise_relation _ eq) (@<a class="ref" href="Revive.gen.unscoped.html#scons">scons</a> X).
+<span class="ln" id="L149"><a href="#L149">149</a></span><span class="kw">Proof</span>.
+<span class="ln" id="L150"><a href="#L150">150</a></span>  <span class="tac">intros</span> ? t -&gt; sigma tau H.
+<span class="ln" id="L151"><a href="#L151">151</a></span>  <span class="tac">intros</span> [|x].
+<span class="ln" id="L152"><a href="#L152">152</a></span>  <span class="tac">cbn</span>. <span class="tac">reflexivity</span>.
+<span class="ln" id="L153"><a href="#L153">153</a></span>  <span class="tac">apply</span> H.
+<span class="ln" id="L154"><a href="#L154">154</a></span><span class="kw">Qed</span>.
+<span class="ln" id="L155"><a href="#L155">155</a></span>
+<span class="ln" id="L156"><a href="#L156">156</a></span>#[export] <span class="kw">Instance</span> <a id="scons_morphism2" class="def" href="#scons_morphism2">scons_morphism2</a> {X: <span class="kw">Type</span>} :
+<span class="ln" id="L157"><a href="#L157">157</a></span>  Proper (eq ==&gt; pointwise_relation _ eq ==&gt; eq ==&gt; eq) (@<a class="ref" href="Revive.gen.unscoped.html#scons">scons</a> X).
+<span class="ln" id="L158"><a href="#L158">158</a></span><span class="kw">Proof</span>.
+<span class="ln" id="L159"><a href="#L159">159</a></span>  <span class="tac">intros</span> ? t -&gt; sigma tau H ? x -&gt;.
+<span class="ln" id="L160"><a href="#L160">160</a></span>  <span class="tac">destruct</span> x <span class="kw">as</span> [|x].
+<span class="ln" id="L161"><a href="#L161">161</a></span>  <span class="tac">cbn</span>. <span class="tac">reflexivity</span>.
+<span class="ln" id="L162"><a href="#L162">162</a></span>  <span class="tac">apply</span> H.
+<span class="ln" id="L163"><a href="#L163">163</a></span><span class="kw">Qed</span>.
+<span class="ln" id="L164"><a href="#L164">164</a></span>
+<span class="ln" id="L165"><a href="#L165">165</a></span><span class="com">(** ** Generic lifting of an allfv predicate *)</span>
+<span class="ln" id="L166"><a href="#L166">166</a></span><span class="kw">Definition</span> <a id="up_allfv" class="def" href="#up_allfv">up_allfv</a> (p: nat -&gt; <span class="kw">Prop</span>) : nat -&gt; <span class="kw">Prop</span> := <a class="ref" href="Revive.gen.unscoped.html#scons">scons</a> True p.
+<span class="ln" id="L167"><a href="#L167">167</a></span>
+<span class="ln" id="L168"><a href="#L168">168</a></span><span class="com">(** ** Notations for unscoped syntax *)</span>
+<span class="ln" id="L169"><a href="#L169">169</a></span><span class="kw">Module</span> UnscopedNotations.
+<span class="ln" id="L170"><a href="#L170">170</a></span>  Include RenNotations.
+<span class="ln" id="L171"><a href="#L171">171</a></span>  Include SubstNotations.
+<span class="ln" id="L172"><a href="#L172">172</a></span>  Include CombineNotations.
+<span class="ln" id="L173"><a href="#L173">173</a></span>  
+<span class="ln" id="L174"><a href="#L174">174</a></span>  <span class="com">(* Notation &quot;s , sigma&quot; := (scons s sigma) (at level 60, format &quot;s ,  sigma&quot;, right associativity) : subst_scope. *)</span>
+<span class="ln" id="L175"><a href="#L175">175</a></span>
+<span class="ln" id="L176"><a href="#L176">176</a></span>  <span class="kw">Notation</span> <span class="str">&quot;s &#x27;..&#x27;&quot;</span> := (<a class="ref" href="Revive.gen.unscoped.html#scons">scons</a> s ids) (at level 1, format <span class="str">&quot;s ..&quot;</span>) : subst_scope.
+<span class="ln" id="L177"><a href="#L177">177</a></span>
+<span class="ln" id="L178"><a href="#L178">178</a></span>  <span class="kw">Notation</span> <span class="str">&quot;↑&quot;</span> := (<a class="ref" href="Revive.gen.unscoped.html#shift">shift</a>) : subst_scope.
+<span class="ln" id="L179"><a href="#L179">179</a></span>
+<span class="ln" id="L180"><a href="#L180">180</a></span>  #[global]
+<span class="ln" id="L181"><a href="#L181">181</a></span>  <span class="kw">Open</span> <span class="kw">Scope</span> fscope.
+<span class="ln" id="L182"><a href="#L182">182</a></span>  #[global]
+<span class="ln" id="L183"><a href="#L183">183</a></span>  <span class="kw">Open</span> <span class="kw">Scope</span> subst_scope.
+<span class="ln" id="L184"><a href="#L184">184</a></span><span class="kw">End</span> UnscopedNotations.
+<span class="ln" id="L185"><a href="#L185">185</a></span>
+<span class="ln" id="L186"><a href="#L186">186</a></span><span class="com">(** ** Tactics for unscoped syntax *)</span>
+<span class="ln" id="L187"><a href="#L187">187</a></span>
+<span class="ln" id="L188"><a href="#L188">188</a></span><span class="com">(** Automatically does a case analysis on a natural number, useful for proofs with context renamings/context morphisms. *)</span>
+<span class="ln" id="L189"><a href="#L189">189</a></span>Tactic <span class="kw">Notation</span> <span class="str">&quot;auto_case&quot;</span> tactic(t) :=  (<span class="kw">match</span> goal <span class="kw">with</span>
+<span class="ln" id="L190"><a href="#L190">190</a></span>                                           | [|- <span class="kw">forall</span> (i : nat), _] =&gt; <span class="tac">intros</span> []; t
+<span class="ln" id="L191"><a href="#L191">191</a></span>                                           <span class="kw">end</span>).
+<span class="ln" id="L192"><a href="#L192">192</a></span>
+<span class="ln" id="L193"><a href="#L193">193</a></span>
+<span class="ln" id="L194"><a href="#L194">194</a></span><span class="com">(** Generic fsimpl tactic: simplifies the above primitives in a goal. *)</span>
+<span class="ln" id="L195"><a href="#L195">195</a></span>Ltac fsimpl :=
+<span class="ln" id="L196"><a href="#L196">196</a></span>  <span class="tac">repeat</span> <span class="kw">match</span> goal <span class="kw">with</span>
+<span class="ln" id="L197"><a href="#L197">197</a></span>         | [|- context[<a class="ref" href="Revive.gen.unscoped.html#id">id</a> &gt;&gt; ?f]] =&gt; <span class="tac">change</span> (<a class="ref" href="Revive.gen.unscoped.html#id">id</a> &gt;&gt; f) <span class="kw">with</span> f <span class="com">(* AsimplCompIdL *)</span>
+<span class="ln" id="L198"><a href="#L198">198</a></span>         | [|- context[?f &gt;&gt; <a class="ref" href="Revive.gen.unscoped.html#id">id</a>]] =&gt; <span class="tac">change</span> (f &gt;&gt; <a class="ref" href="Revive.gen.unscoped.html#id">id</a>) <span class="kw">with</span> f <span class="com">(* AsimplCompIdR *)</span>
+<span class="ln" id="L199"><a href="#L199">199</a></span>         | [|- context [<a class="ref" href="Revive.gen.unscoped.html#id">id</a> ?s]] =&gt; <span class="tac">change</span> (<a class="ref" href="Revive.gen.unscoped.html#id">id</a> s) <span class="kw">with</span> s
+<span class="ln" id="L200"><a href="#L200">200</a></span>         | [|- context[(?f &gt;&gt; ?g) &gt;&gt; ?h]] =&gt; <span class="tac">change</span> ((f &gt;&gt; g) &gt;&gt; h) <span class="kw">with</span> (f &gt;&gt; (g &gt;&gt; h))
+<span class="ln" id="L201"><a href="#L201">201</a></span>         | [|- context[(?v .: ?g) <a class="ref" href="Revive.gen.unscoped.html#var_zero">var_zero</a>]] =&gt; <span class="tac">change</span> ((v .: g) <a class="ref" href="Revive.gen.unscoped.html#var_zero">var_zero</a>) <span class="kw">with</span> v
+<span class="ln" id="L202"><a href="#L202">202</a></span>         | [|- context[(?v .: ?g) 0]] =&gt; <span class="tac">change</span> ((v .: g) 0) <span class="kw">with</span> v
+<span class="ln" id="L203"><a href="#L203">203</a></span>         | [|- context[(?v .: ?g) (S ?n)]] =&gt; <span class="tac">change</span> ((v .: g) (S n)) <span class="kw">with</span> (g n)
+<span class="ln" id="L204"><a href="#L204">204</a></span>         | [|- context[?f &gt;&gt; (?x .: ?g)]] =&gt; <span class="tac">change</span> (f &gt;&gt; (x .: g)) <span class="kw">with</span> g <span class="com">(* f should evaluate to shift *)</span>
+<span class="ln" id="L205"><a href="#L205">205</a></span>         | [|- context[<a class="ref" href="Revive.gen.unscoped.html#var_zero">var_zero</a>]] =&gt;  <span class="tac">change</span> <a class="ref" href="Revive.gen.unscoped.html#var_zero">var_zero</a> <span class="kw">with</span> 0
+<span class="ln" id="L206"><a href="#L206">206</a></span>         | [|- context[?x2 .: (<a class="ref" href="Revive.gen.core.html#funcomp">funcomp</a> ?f <a class="ref" href="Revive.gen.unscoped.html#shift">shift</a>)]] =&gt; <span class="tac">change</span> (<a class="ref" href="Revive.gen.unscoped.html#scons">scons</a> x2 (<a class="ref" href="Revive.gen.core.html#funcomp">funcomp</a> f <a class="ref" href="Revive.gen.unscoped.html#shift">shift</a>)) <span class="kw">with</span> (<a class="ref" href="Revive.gen.unscoped.html#scons">scons</a> (f <a class="ref" href="Revive.gen.unscoped.html#var_zero">var_zero</a>) (<a class="ref" href="Revive.gen.core.html#funcomp">funcomp</a> f <a class="ref" href="Revive.gen.unscoped.html#shift">shift</a>)); <span class="tac">setoid_rewrite</span> (@<a class="ref" href="Revive.gen.unscoped.html#scons_eta&#x27;">scons_eta&#x27;</a> _ _ f)
+<span class="ln" id="L207"><a href="#L207">207</a></span>         | [|- context[?f <a class="ref" href="Revive.gen.unscoped.html#var_zero">var_zero</a> .: ?g]] =&gt; <span class="tac">change</span> (<a class="ref" href="Revive.gen.unscoped.html#scons">scons</a> (f <a class="ref" href="Revive.gen.unscoped.html#var_zero">var_zero</a>) g) <span class="kw">with</span> (<a class="ref" href="Revive.gen.unscoped.html#scons">scons</a> (f <a class="ref" href="Revive.gen.unscoped.html#var_zero">var_zero</a>) (<a class="ref" href="Revive.gen.core.html#funcomp">funcomp</a> f <a class="ref" href="Revive.gen.unscoped.html#shift">shift</a>)); <span class="tac">rewrite</span> <a class="ref" href="Revive.gen.unscoped.html#scons_eta&#x27;">scons_eta&#x27;</a>
+<span class="ln" id="L208"><a href="#L208">208</a></span>         | [|- _ =  ?h (?f ?s)] =&gt; <span class="tac">change</span> (h (f s)) <span class="kw">with</span> ((f &gt;&gt; h) s)
+<span class="ln" id="L209"><a href="#L209">209</a></span>         | [|-  ?h (?f ?s) = _] =&gt; <span class="tac">change</span> (h (f s)) <span class="kw">with</span> ((f &gt;&gt; h) s)
+<span class="ln" id="L210"><a href="#L210">210</a></span>         <span class="com">(* DONE had to put an underscore as the last argument to scons. This might be an argument against unfolding funcomp *)</span>
+<span class="ln" id="L211"><a href="#L211">211</a></span>         | [|- context[<a class="ref" href="Revive.gen.core.html#funcomp">funcomp</a> _ (<a class="ref" href="Revive.gen.unscoped.html#scons">scons</a> _ _)]] =&gt; <span class="tac">setoid_rewrite</span> <a class="ref" href="Revive.gen.unscoped.html#scons_comp&#x27;">scons_comp&#x27;</a>; eta_reduce
+<span class="ln" id="L212"><a href="#L212">212</a></span>         | [|- context[<a class="ref" href="Revive.gen.unscoped.html#scons">scons</a> <a class="ref" href="Revive.gen.unscoped.html#var_zero">var_zero</a> <a class="ref" href="Revive.gen.unscoped.html#shift">shift</a>]] =&gt; <span class="tac">setoid_rewrite</span> <a class="ref" href="Revive.gen.unscoped.html#scons_eta_id&#x27;">scons_eta_id&#x27;</a>; eta_reduce
+<span class="ln" id="L213"><a href="#L213">213</a></span>                        <span class="kw">end</span>.</pre></main></body></html>

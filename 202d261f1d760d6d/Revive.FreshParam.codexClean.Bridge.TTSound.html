@@ -1,0 +1,87 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Revive.FreshParam.codexClean.Bridge.TTSound</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<nav><a href="index.html">Home</a><a href="modules.html">All modules</a><span>Revive.FreshParam.codexClean.Bridge.TTSound</span></nav>
+<main><h1><code>Revive.FreshParam.codexClean.Bridge.TTSound</code></h1><p class="d">Source: <code>Revive/FreshParam/codexClean/Bridge/TTSound.v</code></p><pre class="src"><span class="ln" id="L1"><a href="#L1">1</a></span><span class="com">(* Every typed target context preserves the native stack relation. At</span>
+<span class="ln" id="L2"><a href="#L2">2</a></span><span class="com">   observations the empty test witnesses agreement on all terminal outcomes. *)</span>
+<span class="ln" id="L3"><a href="#L3">3</a></span><span class="kw">From</span> iris.proofmode <span class="kw">Require</span> <span class="kw">Import</span> proofmode.
+<span class="ln" id="L4"><a href="#L4">4</a></span><span class="kw">From</span> iris.program_logic <span class="kw">Require</span> <span class="kw">Import</span> weakestpre.
+<span class="ln" id="L5"><a href="#L5">5</a></span><span class="kw">From</span> iris.base_logic.lib <span class="kw">Require</span> <span class="kw">Import</span> ghost_var gset_bij ghost_map saved_prop.
+<span class="ln" id="L6"><a href="#L6">6</a></span><span class="kw">Require</span> <span class="kw">Import</span> Revive.gen.core Revive.gen.unscoped.
+<span class="ln" id="L7"><a href="#L7">7</a></span><span class="kw">From</span> Revive.FreshParam <span class="kw">Require</span> <span class="kw">Import</span> CtxEquiv.
+<span class="ln" id="L8"><a href="#L8">8</a></span><span class="kw">From</span> Revive.FreshParam.codexClean.Bridge <span class="kw">Require</span> <span class="kw">Export</span> TTCompat.
+<span class="ln" id="L9"><a href="#L9">9</a></span><span class="kw">From</span> Revive.FreshParam.codexClean.Bridge <span class="kw">Require</span> <span class="kw">Import</span> WrapperSubst.
+<span class="ln" id="L10"><a href="#L10">10</a></span><span class="kw">Section</span> sound.
+<span class="ln" id="L11"><a href="#L11">11</a></span><span class="kw">Context</span> `{<a class="ref" href="Revive.FreshParam.FPLModel.html#fplG">fplG</a> Σ}.
+<span class="ln" id="L12"><a href="#L12">12</a></span>
+<span class="ln" id="L13"><a href="#L13">13</a></span><span class="kw">Lemma</span> <a id="ttfund_v" class="def" href="#ttfund_v">ttfund_v</a> Γ V A : <a class="ref" href="Revive.FreshParam.Typing.html#FPL">FPL</a> ∣ [] ∣ Γ ⊢v V : A → ⊢ <a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTCompat.html#qV">qV</a> true Γ V V A.
+<span class="ln" id="L14"><a href="#L14">14</a></span><span class="kw">Proof</span>. <span class="tac">intros</span> HV. <span class="tac">exact</span> (proj1 <a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTCompat.html#raw_fundamental">raw_fundamental</a> _ _ _ _ HV eq_refl). <span class="kw">Qed</span>.
+<span class="ln" id="L15"><a href="#L15">15</a></span><span class="kw">Lemma</span> <a id="ttfund_c" class="def" href="#ttfund_c">ttfund_c</a> Γ M B : <a class="ref" href="Revive.FreshParam.Typing.html#FPL">FPL</a> ∣ [] ∣ Γ ⊢c M : B → ⊢ <a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTCompat.html#qC">qC</a> true Γ M M B.
+<span class="ln" id="L16"><a href="#L16">16</a></span><span class="kw">Proof</span>. <span class="tac">intros</span> HM. <span class="tac">exact</span> (proj2 <a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTCompat.html#raw_fundamental">raw_fundamental</a> _ _ _ _ HM eq_refl). <span class="kw">Qed</span>.
+<span class="ln" id="L17"><a href="#L17">17</a></span>
+<span class="ln" id="L18"><a href="#L18">18</a></span>Ltac fv := iApply <a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTSound.html#ttfund_v">ttfund_v</a>; <span class="tac">eassumption</span>.
+<span class="ln" id="L19"><a href="#L19">19</a></span>Ltac fc := iApply <a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTSound.html#ttfund_c">ttfund_c</a>; <span class="tac">eassumption</span>.
+<span class="ln" id="L20"><a href="#L20">20</a></span>Ltac ihc := <span class="kw">match</span> goal <span class="kw">with</span> IH : bi_emp_valid _ |- _ =&gt; iApply IH <span class="kw">end</span>.
+<span class="ln" id="L21"><a href="#L21">21</a></span>
+<span class="ln" id="L22"><a href="#L22">22</a></span><span class="kw">Lemma</span> <a id="native_context" class="def" href="#native_context">native_context</a> Γ B M N : (⊢ <a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTCompat.html#qC">qC</a> true Γ M N B) →
+<span class="ln" id="L23"><a href="#L23">23</a></span>  (∀ C Γ&#x27; B&#x27;, <a class="ref" href="Revive.FreshParam.Typing.html#FPL">FPL</a> ∣ Γ ⊢ B ⇝c C : Γ&#x27; ⊢ B&#x27; → ⊢ <a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTCompat.html#qC">qC</a> true Γ&#x27; (<a class="ref" href="Revive.FreshParam.CtxEquiv.html#cplug">cplug</a> C M) (<a class="ref" href="Revive.FreshParam.CtxEquiv.html#cplug">cplug</a> C N) B&#x27;) ∧
+<span class="ln" id="L24"><a href="#L24">24</a></span>  (∀ C Γ&#x27; A&#x27;, <a class="ref" href="Revive.FreshParam.Typing.html#FPL">FPL</a> ∣ Γ ⊢ B ⇝v C : Γ&#x27; ⊢ A&#x27; → ⊢ <a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTCompat.html#qV">qV</a> true Γ&#x27; (<a class="ref" href="Revive.FreshParam.CtxEquiv.html#vplug">vplug</a> C M) (<a class="ref" href="Revive.FreshParam.CtxEquiv.html#vplug">vplug</a> C N) A&#x27;).
+<span class="ln" id="L25"><a href="#L25">25</a></span><span class="kw">Proof</span>.
+<span class="ln" id="L26"><a href="#L26">26</a></span>  <span class="tac">intros</span> HMN. <span class="tac">apply</span> (ctx_typed_ind <a class="ref" href="Revive.FreshParam.Typing.html#FPL">FPL</a> Γ B); <span class="tac">intros</span>; <span class="tac">cbn</span> [<a class="ref" href="Revive.FreshParam.CtxEquiv.html#cplug">cplug</a> <a class="ref" href="Revive.FreshParam.CtxEquiv.html#vplug">vplug</a>].
+<span class="ln" id="L27"><a href="#L27">27</a></span>  - <span class="tac">exact</span> HMN.
+<span class="ln" id="L28"><a href="#L28">28</a></span>  - iApply <a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTCompat.html#q_force">q_force</a>; ihc.
+<span class="ln" id="L29"><a href="#L29">29</a></span>  - iApply <a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTCompat.html#q_lam">q_lam</a>; ihc.
+<span class="ln" id="L30"><a href="#L30">30</a></span>  - iApply <a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTCompat.html#q_app">q_app</a>; [ihc | fv].
+<span class="ln" id="L31"><a href="#L31">31</a></span>  - iApply <a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTCompat.html#q_app">q_app</a>; [fc | ihc].
+<span class="ln" id="L32"><a href="#L32">32</a></span>  - iApply <a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTCompat.html#q_tlamV">q_tlamV</a>; ihc.
+<span class="ln" id="L33"><a href="#L33">33</a></span>  - iApply <a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTCompat.html#q_tappV">q_tappV</a>; ihc.
+<span class="ln" id="L34"><a href="#L34">34</a></span>  - iApply <a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTCompat.html#q_tlamC">q_tlamC</a>; ihc.
+<span class="ln" id="L35"><a href="#L35">35</a></span>  - iApply <a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTCompat.html#q_tappC">q_tappC</a>; ihc.
+<span class="ln" id="L36"><a href="#L36">36</a></span>  - iApply <a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTCompat.html#q_recB">q_recB</a>; [ihc | fc | fc].
+<span class="ln" id="L37"><a href="#L37">37</a></span>  - iApply <a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTCompat.html#q_recB">q_recB</a>; [fv | ihc | fc].
+<span class="ln" id="L38"><a href="#L38">38</a></span>  - iApply <a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTCompat.html#q_recB">q_recB</a>; [fv | fc | ihc].
+<span class="ln" id="L39"><a href="#L39">39</a></span>  - iApply <a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTCompat.html#q_recPair">q_recPair</a>; [ihc | fc].
+<span class="ln" id="L40"><a href="#L40">40</a></span>  - iApply <a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTCompat.html#q_recPair">q_recPair</a>; [fv | ihc].
+<span class="ln" id="L41"><a href="#L41">41</a></span>  - iApply <a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTCompat.html#q_halt">q_halt</a>; ihc.
+<span class="ln" id="L42"><a href="#L42">42</a></span>  - iApply <a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTCompat.html#q_fix">q_fix</a>; ihc.
+<span class="ln" id="L43"><a href="#L43">43</a></span>  - iApply <a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTCompat.html#q_new">q_new</a>; ihc.
+<span class="ln" id="L44"><a href="#L44">44</a></span>  - iApply <a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTCompat.html#q_recOSum">q_recOSum</a>; [ihc | fv | fc | fc].
+<span class="ln" id="L45"><a href="#L45">45</a></span>  - iApply <a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTCompat.html#q_recOSum">q_recOSum</a>; [fv | ihc | fc | fc].
+<span class="ln" id="L46"><a href="#L46">46</a></span>  - iApply <a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTCompat.html#q_recOSum">q_recOSum</a>; [fv | fv | ihc | fc].
+<span class="ln" id="L47"><a href="#L47">47</a></span>  - iApply <a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTCompat.html#q_recOSum">q_recOSum</a>; [fv | fv | fc | ihc].
+<span class="ln" id="L48"><a href="#L48">48</a></span>  - iApply <a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTCompat.html#q_unpack">q_unpack</a>; [ihc | fc].
+<span class="ln" id="L49"><a href="#L49">49</a></span>  - iApply <a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTCompat.html#q_unpack">q_unpack</a>; [fv | ihc].
+<span class="ln" id="L50"><a href="#L50">50</a></span>  - iApply <a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTCompat.html#q_pair">q_pair</a>; [ihc | fv].
+<span class="ln" id="L51"><a href="#L51">51</a></span>  - iApply <a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTCompat.html#q_pair">q_pair</a>; [fv | ihc].
+<span class="ln" id="L52"><a href="#L52">52</a></span>  - iApply <a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTCompat.html#q_thunk">q_thunk</a>; ihc.
+<span class="ln" id="L53"><a href="#L53">53</a></span>  - iApply <a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTCompat.html#q_inj">q_inj</a>; [ihc | fv].
+<span class="ln" id="L54"><a href="#L54">54</a></span>  - iApply <a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTCompat.html#q_inj">q_inj</a>; [fv | ihc].
+<span class="ln" id="L55"><a href="#L55">55</a></span>  - iApply <a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTCompat.html#q_pack">q_pack</a>; ihc.
+<span class="ln" id="L56"><a href="#L56">56</a></span><span class="kw">Qed</span>.
+<span class="ln" id="L57"><a href="#L57">57</a></span>
+<span class="ln" id="L58"><a href="#L58">58</a></span><span class="kw">Lemma</span> <a id="observation" class="def" href="#observation">observation</a> Γ M N B C :
+<span class="ln" id="L59"><a href="#L59">59</a></span>  (⊢ <a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTCompat.html#qC">qC</a> true Γ M N B) → <a class="ref" href="Revive.FreshParam.Typing.html#FPL">FPL</a> ∣ Γ ⊢ B ⇝c C : [] ⊢ <a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.TObs">TObs</a> →
+<span class="ln" id="L60"><a href="#L60">60</a></span>  ⊢ <a class="ref" href="Revive.FreshParam.codexClean.Bridge.Observation.html#OE">OE</a> (<a class="ref" href="Revive.FreshParam.CtxEquiv.html#cplug">cplug</a> C M) (<a class="ref" href="Revive.FreshParam.CtxEquiv.html#cplug">cplug</a> C N).
+<span class="ln" id="L61"><a href="#L61">61</a></span><span class="kw">Proof</span>.
+<span class="ln" id="L62"><a href="#L62">62</a></span>  <span class="tac">intros</span> Hq HC. iPoseProof (proj1 (<a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTSound.html#native_context">native_context</a> _ _ _ _ Hq) _ _ _ HC) <span class="kw">as</span> <span class="str">&quot;H&quot;</span>.
+<span class="ln" id="L63"><a href="#L63">63</a></span>  <span class="kw">let</span> Δ := constr:(@<a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTModel.html#KEnv">KEnv</a> Σ (λ _ _,False%I) (λ _ _,False%I)) <span class="kw">in</span>
+<span class="ln" id="L64"><a href="#L64">64</a></span>  iSpecialize (<span class="str">&quot;H&quot;</span> $! Δ (<a class="ref" href="Revive.FreshParam.codexClean.Bridge.WrapperSubst.html#Close">Close</a> <a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.var_vty">var_vty</a> <a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.var_cty">var_cty</a> <a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.var_vl">var_vl</a>) (<a class="ref" href="Revive.FreshParam.codexClean.Bridge.WrapperSubst.html#Close">Close</a> <a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.var_vty">var_vty</a> <a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.var_cty">var_cty</a> <a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.var_vl">var_vl</a>) <span class="kw">with</span> <span class="str">&quot;[]&quot;</span>).
+<span class="ln" id="L65"><a href="#L65">65</a></span>  { iIntros <span class="str">&quot;!&gt;&quot;</span> ([|i] A Hi); <span class="tac">discriminate</span>. }
+<span class="ln" id="L66"><a href="#L66">66</a></span>  iSpecialize (<span class="str">&quot;H&quot;</span> $! [] [] <span class="kw">with</span> <span class="str">&quot;[]&quot;</span>); [done|].
+<span class="ln" id="L67"><a href="#L67">67</a></span>  <span class="tac">rewrite</span> /<a class="ref" href="Revive.FreshParam.codexClean.Bridge.WrapperSubst.html#comp">comp</a> /= !<a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.instId&#x27;_cm">instId&#x27;_cm</a>. done.
+<span class="ln" id="L68"><a href="#L68">68</a></span><span class="kw">Qed</span>.
+<span class="ln" id="L69"><a href="#L69">69</a></span><span class="kw">End</span> sound.
+<span class="ln" id="L70"><a href="#L70">70</a></span>
+<span class="ln" id="L71"><a href="#L71">71</a></span><span class="kw">Theorem</span> <a id="native_sound" class="def" href="#native_sound">native_sound</a> Γ M N B :
+<span class="ln" id="L72"><a href="#L72">72</a></span>  <a class="ref" href="Revive.FreshParam.Typing.html#FPL">FPL</a> ∣ [] ∣ Γ ⊢c M : B → <a class="ref" href="Revive.FreshParam.Typing.html#FPL">FPL</a> ∣ [] ∣ Γ ⊢c N : B →
+<span class="ln" id="L73"><a href="#L73">73</a></span>  (∀ Σ `{<a class="ref" href="Revive.FreshParam.FPLModel.html#fplG">fplG</a> Σ}, ⊢ <a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTCompat.html#qC">qC</a> true Γ M N B) →
+<span class="ln" id="L74"><a href="#L74">74</a></span>  (∀ Σ `{<a class="ref" href="Revive.FreshParam.FPLModel.html#fplG">fplG</a> Σ}, ⊢ <a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTCompat.html#qC">qC</a> true Γ N M B) → Γ ⊢FPL M ≅ N : B.
+<span class="ln" id="L75"><a href="#L75">75</a></span><span class="kw">Proof</span>.
+<span class="ln" id="L76"><a href="#L76">76</a></span>  <span class="tac">intros</span> HM HN Hq Hr. <span class="tac">split</span>; [done|<span class="tac">split</span>; [done|]]. <span class="tac">intros</span> C HC.
+<span class="ln" id="L77"><a href="#L77">77</a></span>  <span class="tac">pose</span> proof (<a class="ref" href="Revive.FreshParam.codexClean.Bridge.Observation.html#OE_outcome">OE_outcome</a> _ _ (λ Σ hg, <a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTSound.html#observation">observation</a> _ _ _ _ _ (Hq Σ hg) HC)) <span class="kw">as</span> [Hl El].
+<span class="ln" id="L78"><a href="#L78">78</a></span>  <span class="tac">pose</span> proof (<a class="ref" href="Revive.FreshParam.codexClean.Bridge.Observation.html#OE_outcome">OE_outcome</a> _ _ (λ Σ hg, <a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTSound.html#observation">observation</a> _ _ _ _ _ (Hr Σ hg) HC)) <span class="kw">as</span> [Hn En].
+<span class="ln" id="L79"><a href="#L79">79</a></span>  <span class="tac">split</span>; [<span class="tac">intros</span> b; <span class="tac">split</span>; [<span class="tac">apply</span> Hl|<span class="tac">apply</span> Hn] |<span class="tac">split</span>; [<span class="tac">apply</span> El|<span class="tac">apply</span> En]].
+<span class="ln" id="L80"><a href="#L80">80</a></span><span class="kw">Qed</span>.
+<span class="ln" id="L81"><a href="#L81">81</a></span>
+<span class="ln" id="L82"><a href="#L82">82</a></span><span class="kw">Print</span> <span class="kw">Assumptions</span> <a class="ref" href="Revive.FreshParam.codexClean.Bridge.TTSound.html#native_sound">native_sound</a>.
+<span class="ln" id="L83"><a href="#L83">83</a></span></pre></main></body></html>

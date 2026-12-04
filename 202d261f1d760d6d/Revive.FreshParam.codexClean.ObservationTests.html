@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Revive.FreshParam.codexClean.ObservationTests</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<nav><a href="index.html">Home</a><a href="modules.html">All modules</a><span>Revive.FreshParam.codexClean.ObservationTests</span></nav>
+<main><h1><code>Revive.FreshParam.codexClean.ObservationTests</code></h1><p class="d">Source: <code>Revive/FreshParam/codexClean/ObservationTests.v</code></p><pre class="src"><span class="ln" id="L1"><a href="#L1">1</a></span><span class="kw">From</span> Stdlib <span class="kw">Require</span> <span class="kw">Import</span> List.
+<span class="ln" id="L2"><a href="#L2">2</a></span><span class="kw">From</span> Revive.FreshParam <span class="kw">Require</span> <span class="kw">Import</span> CtxEquiv.
+<span class="ln" id="L3"><a href="#L3">3</a></span><span class="kw">From</span> Revive.FreshParam.codexClean.Nominal <span class="kw">Require</span> <span class="kw">Import</span> Replay.
+<span class="ln" id="L4"><a href="#L4">4</a></span><span class="kw">Import</span> ListNotations.
+<span class="ln" id="L5"><a href="#L5">5</a></span>
+<span class="ln" id="L6"><a href="#L6">6</a></span><span class="kw">Section</span> Tests.
+<span class="ln" id="L7"><a href="#L7">7</a></span>  <span class="kw">Context</span> {I : <span class="kw">Type</span>} (<a id="test" class="def" href="#test">test</a> : I -&gt; <a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.cm">cm</a> -&gt; <a class="ref" href="Revive.FreshParam.codexClean.Nominal.Replay.html#observed">observed</a> -&gt; <span class="kw">Prop</span>).
+<span class="ln" id="L8"><a href="#L8">8</a></span>
+<span class="ln" id="L9"><a href="#L9">9</a></span>  <span class="kw">Definition</span> <a id="adequate" class="def" href="#adequate">adequate</a> : <span class="kw">Prop</span> :=
+<span class="ln" id="L10"><a href="#L10">10</a></span>    <span class="kw">forall</span> P, <a class="ref" href="Revive.FreshParam.Typing.html#FPL">FPL</a> ∣ [] ∣ [] ⊢c P : <a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.TObs">TObs</a> -&gt; <span class="kw">forall</span> o,
+<span class="ln" id="L11"><a href="#L11">11</a></span>      <a class="ref" href="Revive.FreshParam.codexClean.Nominal.Replay.html#reaches">reaches</a> [] P o &lt;-&gt; <span class="kw">exists</span> i, <a class="ref" href="Revive.FreshParam.codexClean.ObservationTests.html#test">test</a> i P o.
+<span class="ln" id="L12"><a href="#L12">12</a></span>
+<span class="ln" id="L13"><a href="#L13">13</a></span>  <span class="com">(* Well-typed ground computations can halt only with Booleans. *)</span>
+<span class="ln" id="L14"><a href="#L14">14</a></span>  <span class="kw">Local</span> <span class="kw">Lemma</span> <a id="halt_is_boolean" class="def" href="#halt_is_boolean">halt_is_boolean</a> P b :
+<span class="ln" id="L15"><a href="#L15">15</a></span>    <a class="ref" href="Revive.FreshParam.Typing.html#FPL">FPL</a> ∣ [] ∣ [] ⊢c P : <a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.TObs">TObs</a> -&gt; <a class="ref" href="Revive.FreshParam.OpSem.html#halts">halts</a> P b -&gt; b = <a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.VTru">VTru</a> \/ b = <a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.VFls">VFls</a>.
+<span class="ln" id="L16"><a href="#L16">16</a></span>  <span class="kw">Proof</span>.
+<span class="ln" id="L17"><a href="#L17">17</a></span>    <span class="tac">intros</span> typed (heap &amp; run).
+<span class="ln" id="L18"><a href="#L18">18</a></span>    <span class="tac">pose</span> proof (<a class="ref" href="Revive.FreshParam.Safety.html#steps_typed">steps_typed</a> _ _ _ _ _ run _ typed) <span class="kw">as</span> final_type.
+<span class="ln" id="L19"><a href="#L19">19</a></span>    <span class="tac">inversion</span> final_type; <span class="tac">subst</span>. <span class="tac">eapply</span> <a class="ref" href="Revive.FreshParam.Safety.html#canon_bool">canon_bool</a>; <span class="tac">eassumption</span>.
+<span class="ln" id="L20"><a href="#L20">20</a></span>  <span class="kw">Qed</span>.
+<span class="ln" id="L21"><a href="#L21">21</a></span>
+<span class="ln" id="L22"><a href="#L22">22</a></span>  <span class="kw">Lemma</span> <a id="observations_determine_outcome" class="def" href="#observations_determine_outcome">observations_determine_outcome</a> P Q :
+<span class="ln" id="L23"><a href="#L23">23</a></span>    <a class="ref" href="Revive.FreshParam.Typing.html#FPL">FPL</a> ∣ [] ∣ [] ⊢c P : <a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.TObs">TObs</a> -&gt; <a class="ref" href="Revive.FreshParam.Typing.html#FPL">FPL</a> ∣ [] ∣ [] ⊢c Q : <a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.TObs">TObs</a> -&gt;
+<span class="ln" id="L24"><a href="#L24">24</a></span>    (<span class="kw">forall</span> o, <a class="ref" href="Revive.FreshParam.codexClean.Nominal.Replay.html#reaches">reaches</a> [] P o &lt;-&gt; <a class="ref" href="Revive.FreshParam.codexClean.Nominal.Replay.html#reaches">reaches</a> [] Q o) -&gt; <a class="ref" href="Revive.FreshParam.CtxEquiv.html#same_outcome">same_outcome</a> P Q.
+<span class="ln" id="L25"><a href="#L25">25</a></span>  <span class="kw">Proof</span>.
+<span class="ln" id="L26"><a href="#L26">26</a></span>    <span class="tac">intros</span> Ptyped Qtyped agreement. <span class="tac">split</span>.
+<span class="ln" id="L27"><a href="#L27">27</a></span>    - <span class="tac">intros</span> b. <span class="tac">split</span>; <span class="tac">intro</span> run.
+<span class="ln" id="L28"><a href="#L28">28</a></span>      + <span class="tac">destruct</span> (<a class="ref" href="Revive.FreshParam.codexClean.ObservationTests.html#halt_is_boolean">halt_is_boolean</a> _ _ Ptyped run) <span class="kw">as</span> [-&gt; | -&gt;].
+<span class="ln" id="L29"><a href="#L29">29</a></span>        * <span class="tac">exact</span> (proj1 (agreement <a class="ref" href="Revive.FreshParam.codexClean.Nominal.Replay.html#yes">yes</a>) run).
+<span class="ln" id="L30"><a href="#L30">30</a></span>        * <span class="tac">exact</span> (proj1 (agreement <a class="ref" href="Revive.FreshParam.codexClean.Nominal.Replay.html#no">no</a>) run).
+<span class="ln" id="L31"><a href="#L31">31</a></span>      + <span class="tac">destruct</span> (<a class="ref" href="Revive.FreshParam.codexClean.ObservationTests.html#halt_is_boolean">halt_is_boolean</a> _ _ Qtyped run) <span class="kw">as</span> [-&gt; | -&gt;].
+<span class="ln" id="L32"><a href="#L32">32</a></span>        * <span class="tac">exact</span> (proj2 (agreement <a class="ref" href="Revive.FreshParam.codexClean.Nominal.Replay.html#yes">yes</a>) run).
+<span class="ln" id="L33"><a href="#L33">33</a></span>        * <span class="tac">exact</span> (proj2 (agreement <a class="ref" href="Revive.FreshParam.codexClean.Nominal.Replay.html#no">no</a>) run).
+<span class="ln" id="L34"><a href="#L34">34</a></span>    - <span class="tac">exact</span> (agreement <a class="ref" href="Revive.FreshParam.codexClean.Nominal.Replay.html#error">error</a>).
+<span class="ln" id="L35"><a href="#L35">35</a></span>  <span class="kw">Qed</span>.
+<span class="ln" id="L36"><a href="#L36">36</a></span>
+<span class="ln" id="L37"><a href="#L37">37</a></span>  <span class="kw">Theorem</span> <a id="adequacy_implies_agreement" class="def" href="#adequacy_implies_agreement">adequacy_implies_agreement</a> P Q :
+<span class="ln" id="L38"><a href="#L38">38</a></span>    <a class="ref" href="Revive.FreshParam.codexClean.ObservationTests.html#adequate">adequate</a> -&gt; <a class="ref" href="Revive.FreshParam.Typing.html#FPL">FPL</a> ∣ [] ∣ [] ⊢c P : <a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.TObs">TObs</a> -&gt; <a class="ref" href="Revive.FreshParam.Typing.html#FPL">FPL</a> ∣ [] ∣ [] ⊢c Q : <a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.TObs">TObs</a> -&gt;
+<span class="ln" id="L39"><a href="#L39">39</a></span>    (<span class="kw">forall</span> i o, <a class="ref" href="Revive.FreshParam.codexClean.ObservationTests.html#test">test</a> i P o &lt;-&gt; <a class="ref" href="Revive.FreshParam.codexClean.ObservationTests.html#test">test</a> i Q o) -&gt; <a class="ref" href="Revive.FreshParam.CtxEquiv.html#same_outcome">same_outcome</a> P Q.
+<span class="ln" id="L40"><a href="#L40">40</a></span>  <span class="kw">Proof</span>.
+<span class="ln" id="L41"><a href="#L41">41</a></span>    <span class="tac">intros</span> recognize Ptyped Qtyped invariant.
+<span class="ln" id="L42"><a href="#L42">42</a></span>    <span class="tac">apply</span> (<a class="ref" href="Revive.FreshParam.codexClean.ObservationTests.html#observations_determine_outcome">observations_determine_outcome</a> _ _ Ptyped Qtyped). <span class="tac">intro</span> o.
+<span class="ln" id="L43"><a href="#L43">43</a></span>    <span class="tac">rewrite</span> (recognize _ Ptyped o), (recognize _ Qtyped o).
+<span class="ln" id="L44"><a href="#L44">44</a></span>    <span class="tac">split</span>; <span class="tac">intros</span> [i accepts]; <span class="kw">exists</span> i; <span class="tac">apply</span> (invariant i o); <span class="tac">exact</span> accepts.
+<span class="ln" id="L45"><a href="#L45">45</a></span>  <span class="kw">Qed</span>.
+<span class="ln" id="L46"><a href="#L46">46</a></span><span class="kw">End</span> Tests.
+<span class="ln" id="L47"><a href="#L47">47</a></span>
+<span class="ln" id="L48"><a href="#L48">48</a></span><span class="kw">Lemma</span> <a id="outcome_observation" class="def" href="#outcome_observation">outcome_observation</a> P Q : <a class="ref" href="Revive.FreshParam.CtxEquiv.html#same_outcome">same_outcome</a> P Q -&gt;
+<span class="ln" id="L49"><a href="#L49">49</a></span>  <span class="kw">forall</span> o, <a class="ref" href="Revive.FreshParam.codexClean.Nominal.Replay.html#reaches">reaches</a> [] P o &lt;-&gt; <a class="ref" href="Revive.FreshParam.codexClean.Nominal.Replay.html#reaches">reaches</a> [] Q o.
+<span class="ln" id="L50"><a href="#L50">50</a></span><span class="kw">Proof</span>. <span class="tac">intros</span> [values errors] []; [<span class="tac">apply</span> values | <span class="tac">apply</span> values | <span class="tac">exact</span> errors]. <span class="kw">Qed</span>.
+<span class="ln" id="L51"><a href="#L51">51</a></span></pre></main></body></html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Revive.FreshParam.codexClean2.Main</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<nav><a href="index.html">Home</a><a href="modules.html">All modules</a><span>Revive.FreshParam.codexClean2.Main</span></nav>
+<main><h1><code>Revive.FreshParam.codexClean2.Main</code></h1><p class="d">Source: <code>Revive/FreshParam/codexClean2/Main.v</code></p><pre class="src"><span class="ln" id="L1"><a href="#L1">1</a></span><span class="com">(* The wrapped interface is obtained by applying the boundary adapters to</span>
+<span class="ln" id="L2"><a href="#L2">2</a></span><span class="com">   literal contextual equivalence. Literal.v can be checked independently. *)</span>
+<span class="ln" id="L3"><a href="#L3">3</a></span><span class="kw">From</span> Stdlib <span class="kw">Require</span> <span class="kw">Import</span> List.
+<span class="ln" id="L4"><a href="#L4">4</a></span><span class="kw">From</span> Revive.FreshParam <span class="kw">Require</span> <span class="kw">Import</span> PLLogic PLRules Derived Translate CtxEquiv.
+<span class="ln" id="L5"><a href="#L5">5</a></span><span class="kw">From</span> Revive.FreshParam.codexClean <span class="kw">Require</span> <span class="kw">Import</span> Roadmap.
+<span class="ln" id="L6"><a href="#L6">6</a></span><span class="kw">From</span> Revive.FreshParam.codexClean2 <span class="kw">Require</span> <span class="kw">Import</span> Literal Boundary.
+<span class="ln" id="L7"><a href="#L7">7</a></span><span class="kw">Import</span> ListNotations.
+<span class="ln" id="L8"><a href="#L8">8</a></span>
+<span class="ln" id="L9"><a href="#L9">9</a></span><span class="kw">Definition</span> <a id="literal" class="def" href="#literal">literal</a> := <a class="ref" href="Revive.FreshParam.codexClean2.Literal.html#literal">Literal.literal</a>.
+<span class="ln" id="L10"><a href="#L10">10</a></span><span class="kw">Definition</span> <a id="literal_values" class="def" href="#literal_values">literal_values</a> := <a class="ref" href="Revive.FreshParam.codexClean2.Literal.html#literal_values">Literal.literal_values</a>.
+<span class="ln" id="L11"><a href="#L11">11</a></span>
+<span class="ln" id="L12"><a href="#L12">12</a></span><span class="kw">Theorem</span> <a id="wrapped" class="def" href="#wrapped">wrapped</a> : <a class="ref" href="Revive.FreshParam.codexClean.Roadmap.html#wrapped_transfer">wrapped_transfer</a>.
+<span class="ln" id="L13"><a href="#L13">13</a></span><span class="kw">Proof</span>.
+<span class="ln" id="L14"><a href="#L14">14</a></span>  <span class="tac">intros</span> Γ B m n G T M N D.
+<span class="ln" id="L15"><a href="#L15">15</a></span>  <span class="tac">apply</span> (<a class="ref" href="Revive.FreshParam.codexClean2.Boundary.html#publish">publish</a> Γ B m n G T M N), (<a class="ref" href="Revive.FreshParam.codexClean2.Main.html#literal">literal</a> Γ B m n G T M N D).
+<span class="ln" id="L16"><a href="#L16">16</a></span><span class="kw">Qed</span>.
+<span class="ln" id="L17"><a href="#L17">17</a></span>
+<span class="ln" id="L18"><a href="#L18">18</a></span><span class="kw">Theorem</span> <a id="wrapped_values" class="def" href="#wrapped_values">wrapped_values</a> Γ A v w :
+<span class="ln" id="L19"><a href="#L19">19</a></span>  Forall (<span class="kw">fun</span> X =&gt; <a class="ref" href="Revive.FreshParam.Syntax.html#plV">plV</a> X = true) Γ -&gt; <a class="ref" href="Revive.FreshParam.Syntax.html#plV">plV</a> A = true -&gt;
+<span class="ln" id="L20"><a href="#L20">20</a></span>  Γ ⊢PLv v : A -&gt; Γ ⊢PLv w : A -&gt; Γ ⨾ [] ⨾ [] ⊩ <a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.PEq">PEq</a> A v w -&gt;
+<span class="ln" id="L21"><a href="#L21">21</a></span>  map <a class="ref" href="Revive.FreshParam.Translate.html#trV">trV</a> Γ ⊢FPL <a class="ref" href="Revive.FreshParam.Translate.html#WG">WG</a> Γ (<a class="ref" href="Revive.FreshParam.Derived.html#FTy">FTy</a> A) (<a class="ref" href="Revive.FreshParam.Translate.html#trc">trc</a> (<a class="ref" href="Revive.FreshParam.Derived.html#ret">ret</a> A v)) ≅ <a class="ref" href="Revive.FreshParam.Translate.html#WG">WG</a> Γ (<a class="ref" href="Revive.FreshParam.Derived.html#FTy">FTy</a> A) (<a class="ref" href="Revive.FreshParam.Translate.html#trc">trc</a> (<a class="ref" href="Revive.FreshParam.Derived.html#ret">ret</a> A w)) : <a class="ref" href="Revive.FreshParam.Translate.html#trC">trC</a> (<a class="ref" href="Revive.FreshParam.Derived.html#FTy">FTy</a> A).
+<span class="ln" id="L22"><a href="#L22">22</a></span><span class="kw">Proof</span>.
+<span class="ln" id="L23"><a href="#L23">23</a></span>  <span class="tac">intros</span> G T V W D.
+<span class="ln" id="L24"><a href="#L24">24</a></span>  <span class="tac">apply</span> (<a class="ref" href="Revive.FreshParam.codexClean2.Boundary.html#publish">publish</a> _ _ _ _ G (<a class="ref" href="Revive.FreshParam.codexClean2.Literal.html#pure_return">pure_return</a> _ T) (<a class="ref" href="Revive.FreshParam.Derived.html#T_Ret">T_Ret</a> <a class="ref" href="Revive.FreshParam.Typing.html#PL">PL</a> [] Γ A v T V) (<a class="ref" href="Revive.FreshParam.Derived.html#T_Ret">T_Ret</a> <a class="ref" href="Revive.FreshParam.Typing.html#PL">PL</a> [] Γ A w T W)).
+<span class="ln" id="L25"><a href="#L25">25</a></span>  <span class="tac">exact</span> (<a class="ref" href="Revive.FreshParam.codexClean2.Main.html#literal_values">literal_values</a> _ _ _ _ G T V W D).
+<span class="ln" id="L26"><a href="#L26">26</a></span><span class="kw">Qed</span>.
+<span class="ln" id="L27"><a href="#L27">27</a></span>
+<span class="ln" id="L28"><a href="#L28">28</a></span><span class="kw">Print</span> <span class="kw">Assumptions</span> <a class="ref" href="Revive.FreshParam.codexClean2.Main.html#literal">literal</a>.
+<span class="ln" id="L29"><a href="#L29">29</a></span><span class="kw">Print</span> <span class="kw">Assumptions</span> <a class="ref" href="Revive.FreshParam.codexClean2.Main.html#wrapped">wrapped</a>.
+<span class="ln" id="L30"><a href="#L30">30</a></span><span class="kw">Print</span> <span class="kw">Assumptions</span> <a class="ref" href="Revive.FreshParam.codexClean2.Main.html#literal_values">literal_values</a>.
+<span class="ln" id="L31"><a href="#L31">31</a></span><span class="kw">Print</span> <span class="kw">Assumptions</span> <a class="ref" href="Revive.FreshParam.codexClean2.Main.html#wrapped_values">wrapped_values</a>.
+<span class="ln" id="L32"><a href="#L32">32</a></span></pre></main></body></html>

@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Revive.FreshParam.codexClean.Roadmap</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<nav><a href="index.html">Home</a><a href="modules.html">All modules</a><span>Revive.FreshParam.codexClean.Roadmap</span></nav>
+<main><h1><code>Revive.FreshParam.codexClean.Roadmap</code></h1><p class="d">Source: <code>Revive/FreshParam/codexClean/Roadmap.v</code></p><pre class="src"><span class="ln" id="L1"><a href="#L1">1</a></span><span class="com">(* The transfer problem, stated entirely in the object languages. *)</span>
+<span class="ln" id="L2"><a href="#L2">2</a></span><span class="kw">From</span> Stdlib <span class="kw">Require</span> <span class="kw">Import</span> List.
+<span class="ln" id="L3"><a href="#L3">3</a></span><span class="kw">From</span> Revive.FreshParam <span class="kw">Require</span> <span class="kw">Import</span> PLLogic Translate CtxEquiv.
+<span class="ln" id="L4"><a href="#L4">4</a></span><span class="kw">Import</span> ListNotations.
+<span class="ln" id="L5"><a href="#L5">5</a></span>
+<span class="ln" id="L6"><a href="#L6">6</a></span><span class="kw">Definition</span> <a id="wrapped_transfer" class="def" href="#wrapped_transfer">wrapped_transfer</a> : <span class="kw">Prop</span> :=
+<span class="ln" id="L7"><a href="#L7">7</a></span>  <span class="kw">forall</span> Γ B M N,
+<span class="ln" id="L8"><a href="#L8">8</a></span>    Forall (<span class="kw">fun</span> A =&gt; <a class="ref" href="Revive.FreshParam.Syntax.html#plV">plV</a> A = true) Γ -&gt; <a class="ref" href="Revive.FreshParam.Syntax.html#plC">plC</a> B = true -&gt;
+<span class="ln" id="L9"><a href="#L9">9</a></span>    Γ ⊢PLc M : B -&gt; Γ ⊢PLc N : B -&gt; Γ ⨾ [] ⨾ [] ⊩ <a class="ref" href="Revive.FreshParam.PLLogic.html#PEqC">PEqC</a> B M N -&gt;
+<span class="ln" id="L10"><a href="#L10">10</a></span>    map <a class="ref" href="Revive.FreshParam.Translate.html#trV">trV</a> Γ ⊢FPL <a class="ref" href="Revive.FreshParam.Translate.html#WG">WG</a> Γ B (<a class="ref" href="Revive.FreshParam.Translate.html#trc">trc</a> M) ≅ <a class="ref" href="Revive.FreshParam.Translate.html#WG">WG</a> Γ B (<a class="ref" href="Revive.FreshParam.Translate.html#trc">trc</a> N) : <a class="ref" href="Revive.FreshParam.Translate.html#trC">trC</a> B.
+<span class="ln" id="L11"><a href="#L11">11</a></span>
+<span class="ln" id="L12"><a href="#L12">12</a></span><span class="kw">Definition</span> <a id="literal_conservativity" class="def" href="#literal_conservativity">literal_conservativity</a> : <span class="kw">Prop</span> :=
+<span class="ln" id="L13"><a href="#L13">13</a></span>  <span class="kw">forall</span> Γ B M N,
+<span class="ln" id="L14"><a href="#L14">14</a></span>    Forall (<span class="kw">fun</span> A =&gt; <a class="ref" href="Revive.FreshParam.Syntax.html#plV">plV</a> A = true) Γ -&gt; <a class="ref" href="Revive.FreshParam.Syntax.html#plC">plC</a> B = true -&gt;
+<span class="ln" id="L15"><a href="#L15">15</a></span>    Γ ⊢PLc M : B -&gt; Γ ⊢PLc N : B -&gt; Γ ⨾ [] ⨾ [] ⊩ <a class="ref" href="Revive.FreshParam.PLLogic.html#PEqC">PEqC</a> B M N -&gt;
+<span class="ln" id="L16"><a href="#L16">16</a></span>    Γ ⊢FPL M ≅ N : B.
+<span class="ln" id="L17"><a href="#L17">17</a></span></pre></main></body></html>

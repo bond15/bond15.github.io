@@ -1,0 +1,211 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Revive.FreshParam.codexClean2.Everything</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<nav><a href="index.html">Home</a><a href="modules.html">All modules</a><span>Revive.FreshParam.codexClean2.Everything</span></nav>
+<main><h1><code>Revive.FreshParam.codexClean2.Everything</code></h1><p class="d">Source: <code>Revive/FreshParam/codexClean2/Everything.v</code></p><pre class="src"><span class="ln" id="L1"><a href="#L1">1</a></span><span class="com">(** * Literal transfer: PL equations hold in FPL</span>
+<span class="ln" id="L2"><a href="#L2">2</a></span>
+<span class="ln" id="L3"><a href="#L3">3</a></span><span class="com">This page is the literate Rocq module [Everything]. It restates the</span>
+<span class="ln" id="L4"><a href="#L4">4</a></span><span class="com">top-level theorems of [codexClean2] and maps each step of the proof to</span>
+<span class="ln" id="L5"><a href="#L5">5</a></span><span class="com">the code. Every name in the code blocks, and every bracketed name in the</span>
+<span class="ln" id="L6"><a href="#L6">6</a></span><span class="com">prose, links to its definition.</span>
+<span class="ln" id="L7"><a href="#L7">7</a></span>
+<span class="ln" id="L8"><a href="#L8">8</a></span><span class="com">Status, 2026-12-04. The development was checked with Rocq 9.3.0 on</span>
+<span class="ln" id="L9"><a href="#L9">9</a></span><span class="com">December 2 (see [README.md]). The literal theorem rests on 88 source</span>
+<span class="ln" id="L10"><a href="#L10">10</a></span><span class="com">files, none with [Admitted] or [Axiom]. The current working tree does *not* build:</span>
+<span class="ln" id="L11"><a href="#L11">11</a></span><span class="com">the [exists] run added [TEx] to the shared syntax, and</span>
+<span class="ln" id="L12"><a href="#L12">12</a></span><span class="com">[Source/Types.v] has no case for it. These pages are generated from the</span>
+<span class="ln" id="L13"><a href="#L13">13</a></span><span class="com">sources as they are on disk. *)</span>
+<span class="ln" id="L14"><a href="#L14">14</a></span>
+<span class="ln" id="L15"><a href="#L15">15</a></span><span class="kw">From</span> Stdlib <span class="kw">Require</span> <span class="kw">Import</span> List.
+<span class="ln" id="L16"><a href="#L16">16</a></span><span class="kw">From</span> Revive.FreshParam <span class="kw">Require</span> <span class="kw">Import</span> Typing OpSem PLLogic Translate CtxEquiv.
+<span class="ln" id="L17"><a href="#L17">17</a></span><span class="kw">From</span> Revive.FreshParam.codexClean.Operational <span class="kw">Require</span> <span class="kw">Import</span> ChurchDictionary.
+<span class="ln" id="L18"><a href="#L18">18</a></span><span class="kw">From</span> Revive.FreshParam.codexClean2 <span class="kw">Require</span> Literal.
+<span class="ln" id="L19"><a href="#L19">19</a></span><span class="kw">From</span> Revive.FreshParam.codexClean2.Examples <span class="kw">Require</span> LiteralBoundary.
+<span class="ln" id="L20"><a href="#L20">20</a></span><span class="kw">Import</span> ListNotations.
+<span class="ln" id="L21"><a href="#L21">21</a></span>
+<span class="ln" id="L22"><a href="#L22">22</a></span><span class="com">(** ** Top-level theorems *)</span>
+<span class="ln" id="L23"><a href="#L23">23</a></span>
+<span class="ln" id="L24"><a href="#L24">24</a></span><span class="com">(** *** Literal transfer</span>
+<span class="ln" id="L25"><a href="#L25">25</a></span>
+<span class="ln" id="L26"><a href="#L26">26</a></span><span class="com">A derivable PL equation between PL computations holds in every</span>
+<span class="ln" id="L27"><a href="#L27">27</a></span><span class="com">well-typed FPL context. The terms and the context may be open in PL</span>
+<span class="ln" id="L28"><a href="#L28">28</a></span><span class="com">term and type variables. *)</span>
+<span class="ln" id="L29"><a href="#L29">29</a></span>
+<span class="ln" id="L30"><a href="#L30">30</a></span><span class="kw">Theorem</span> <a id="literal_transfer" class="def" href="#literal_transfer">literal_transfer</a> Γ B M N :
+<span class="ln" id="L31"><a href="#L31">31</a></span>  Forall (<span class="kw">fun</span> A =&gt; <a class="ref" href="Revive.FreshParam.Syntax.html#plV">plV</a> A = true) Γ -&gt; <a class="ref" href="Revive.FreshParam.Syntax.html#plC">plC</a> B = true -&gt;
+<span class="ln" id="L32"><a href="#L32">32</a></span>  Γ ⊢PLc M : B -&gt; Γ ⊢PLc N : B -&gt;
+<span class="ln" id="L33"><a href="#L33">33</a></span>  Γ ⨾ [] ⨾ [] ⊩ <a class="ref" href="Revive.FreshParam.PLLogic.html#PEqC">PEqC</a> B M N -&gt;
+<span class="ln" id="L34"><a href="#L34">34</a></span>  Γ ⊢FPL M ≅ N : B.
+<span class="ln" id="L35"><a href="#L35">35</a></span><span class="kw">Proof</span>. <span class="tac">exact</span> (<a class="ref" href="Revive.FreshParam.codexClean2.Literal.html#literal">codexClean2.Literal.literal</a> Γ B M N). <span class="kw">Qed</span>.
+<span class="ln" id="L36"><a href="#L36">36</a></span>
+<span class="ln" id="L37"><a href="#L37">37</a></span><span class="com">(** The same for values, compared through [ret]. *)</span>
+<span class="ln" id="L38"><a href="#L38">38</a></span>
+<span class="ln" id="L39"><a href="#L39">39</a></span><span class="kw">Theorem</span> <a id="literal_transfer_values" class="def" href="#literal_transfer_values">literal_transfer_values</a> Γ A v w :
+<span class="ln" id="L40"><a href="#L40">40</a></span>  Forall (<span class="kw">fun</span> X =&gt; <a class="ref" href="Revive.FreshParam.Syntax.html#plV">plV</a> X = true) Γ -&gt; <a class="ref" href="Revive.FreshParam.Syntax.html#plV">plV</a> A = true -&gt;
+<span class="ln" id="L41"><a href="#L41">41</a></span>  Γ ⊢PLv v : A -&gt; Γ ⊢PLv w : A -&gt;
+<span class="ln" id="L42"><a href="#L42">42</a></span>  Γ ⨾ [] ⨾ [] ⊩ <a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.PEq">PEq</a> A v w -&gt;
+<span class="ln" id="L43"><a href="#L43">43</a></span>  <a class="ref" href="Revive.FreshParam.CtxEquiv.html#ctx_equiv_v">ctx_equiv_v</a> <a class="ref" href="Revive.FreshParam.Typing.html#FPL">FPL</a> Γ v w A.
+<span class="ln" id="L44"><a href="#L44">44</a></span><span class="kw">Proof</span>. <span class="tac">exact</span> (<a class="ref" href="Revive.FreshParam.codexClean2.Literal.html#literal_values">codexClean2.Literal.literal_values</a> Γ A v w). <span class="kw">Qed</span>.
+<span class="ln" id="L45"><a href="#L45">45</a></span>
+<span class="ln" id="L46"><a href="#L46">46</a></span><span class="com">(** *** The embedding is not fully abstract</span>
+<span class="ln" id="L47"><a href="#L47">47</a></span>
+<span class="ln" id="L48"><a href="#L48">48</a></span><span class="com">The universal-type example of the conservativity note. [roundtrip b]</span>
+<span class="ln" id="L49"><a href="#L49">49</a></span><span class="com">takes a dictionary provider at an abstract wire type, sends [true] and</span>
+<span class="ln" id="L50"><a href="#L50">50</a></span><span class="com">receives it back, then halts with [b]. In PL the two roundtrips are contextually equivalent. In FPL</span>
+<span class="ln" id="L51"><a href="#L51">51</a></span><span class="com">the context [LiteralBoundary.client] separates them. So their PL</span>
+<span class="ln" id="L52"><a href="#L52">52</a></span><span class="com">equality is not derivable. *)</span>
+<span class="ln" id="L53"><a href="#L53">53</a></span>
+<span class="ln" id="L54"><a href="#L54">54</a></span><span class="kw">Theorem</span> <a id="pl_equivalent" class="def" href="#pl_equivalent">pl_equivalent</a> :
+<span class="ln" id="L55"><a href="#L55">55</a></span>  <a class="ref" href="Revive.FreshParam.CtxEquiv.html#ctx_equiv">ctx_equiv</a> <a class="ref" href="Revive.FreshParam.Typing.html#PL">PL</a> [] (<a class="ref" href="Revive.FreshParam.codexClean.Operational.ChurchDictionary.html#roundtrip">roundtrip</a> <a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.VTru">VTru</a>) (<a class="ref" href="Revive.FreshParam.codexClean.Operational.ChurchDictionary.html#roundtrip">roundtrip</a> <a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.VFls">VFls</a>) <a class="ref" href="Revive.FreshParam.codexClean.Operational.ChurchDictionary.html#interface">interface</a>.
+<span class="ln" id="L56"><a href="#L56">56</a></span><span class="kw">Proof</span>. <span class="tac">exact</span> (proj1 <a class="ref" href="Revive.FreshParam.codexClean2.Examples.LiteralBoundary.html#boundary">LiteralBoundary.boundary</a>). <span class="kw">Qed</span>.
+<span class="ln" id="L57"><a href="#L57">57</a></span>
+<span class="ln" id="L58"><a href="#L58">58</a></span><span class="kw">Theorem</span> <a id="fpl_separated" class="def" href="#fpl_separated">fpl_separated</a> :
+<span class="ln" id="L59"><a href="#L59">59</a></span>  ~ <a class="ref" href="Revive.FreshParam.CtxEquiv.html#ctx_equiv">ctx_equiv</a> <a class="ref" href="Revive.FreshParam.Typing.html#FPL">FPL</a> [] (<a class="ref" href="Revive.FreshParam.codexClean.Operational.ChurchDictionary.html#roundtrip">roundtrip</a> <a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.VTru">VTru</a>) (<a class="ref" href="Revive.FreshParam.codexClean.Operational.ChurchDictionary.html#roundtrip">roundtrip</a> <a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.VFls">VFls</a>) <a class="ref" href="Revive.FreshParam.codexClean.Operational.ChurchDictionary.html#interface">interface</a>.
+<span class="ln" id="L60"><a href="#L60">60</a></span><span class="kw">Proof</span>. <span class="tac">exact</span> <a class="ref" href="Revive.FreshParam.codexClean2.Examples.LiteralBoundary.html#separated">LiteralBoundary.separated</a>. <span class="kw">Qed</span>.
+<span class="ln" id="L61"><a href="#L61">61</a></span>
+<span class="ln" id="L62"><a href="#L62">62</a></span><span class="kw">Theorem</span> <a id="not_derivable" class="def" href="#not_derivable">not_derivable</a> :
+<span class="ln" id="L63"><a href="#L63">63</a></span>  ~ ([] ⨾ [] ⨾ [] ⊩ <a class="ref" href="Revive.FreshParam.PLLogic.html#PEqC">PEqC</a> <a class="ref" href="Revive.FreshParam.codexClean.Operational.ChurchDictionary.html#interface">interface</a> (<a class="ref" href="Revive.FreshParam.codexClean.Operational.ChurchDictionary.html#roundtrip">roundtrip</a> <a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.VTru">VTru</a>) (<a class="ref" href="Revive.FreshParam.codexClean.Operational.ChurchDictionary.html#roundtrip">roundtrip</a> <a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.VFls">VFls</a>)).
+<span class="ln" id="L64"><a href="#L64">64</a></span><span class="kw">Proof</span>. <span class="tac">exact</span> (proj2 <a class="ref" href="Revive.FreshParam.codexClean2.Examples.LiteralBoundary.html#boundary">LiteralBoundary.boundary</a>). <span class="kw">Qed</span>.
+<span class="ln" id="L65"><a href="#L65">65</a></span>
+<span class="ln" id="L66"><a href="#L66">66</a></span><span class="com">(** *** Wrapped corollaries</span>
+<span class="ln" id="L67"><a href="#L67">67</a></span>
+<span class="ln" id="L68"><a href="#L68">68</a></span><span class="com">[Main.wrapped] and [Main.wrapped_values] give the same conclusion for</span>
+<span class="ln" id="L69"><a href="#L69">69</a></span><span class="com">the type-passing translation [trc] with the wrapper [WG]. They follow</span>
+<span class="ln" id="L70"><a href="#L70">70</a></span><span class="com">from [literal_transfer] and the boundary adapters in</span>
+<span class="ln" id="L71"><a href="#L71">71</a></span><span class="com">[codexClean2.Boundary]. They</span>
+<span class="ln" id="L72"><a href="#L72">72</a></span><span class="com">use Iris, so they are not imported here. [LogicParameters.computations]</span>
+<span class="ln" id="L73"><a href="#L73">73</a></span><span class="com">also allows free logical parameters in the derivation. *)</span>
+<span class="ln" id="L74"><a href="#L74">74</a></span>
+<span class="ln" id="L75"><a href="#L75">75</a></span><span class="com">(** ** What the statements mean</span>
+<span class="ln" id="L76"><a href="#L76">76</a></span>
+<span class="ln" id="L77"><a href="#L77">77</a></span><span class="com">- Contextual equivalence: [ctx_equiv], [ctx_typed], [cplug],</span>
+<span class="ln" id="L78"><a href="#L78">78</a></span><span class="com">  [same_outcome]. Outcomes are [halts] and [errs] from [OpSem].</span>
+<span class="ln" id="L79"><a href="#L79">79</a></span><span class="com">- PL derivations: [deriv], written [Γ ⨾ Δ ⨾ Φ ⊩ φ]. Equations are</span>
+<span class="ln" id="L80"><a href="#L80">80</a></span><span class="com">  [PEqC] and [PEq].</span>
+<span class="ln" id="L81"><a href="#L81">81</a></span><span class="com">- Typing: [ctyped] and [vtyped], with [lang] choosing [PL] or [FPL].</span>
+<span class="ln" id="L82"><a href="#L82">82</a></span><span class="com">- The literal statement as one proposition:</span>
+<span class="ln" id="L83"><a href="#L83">83</a></span><span class="com">  [Roadmap.literal_conservativity]. *)</span>
+<span class="ln" id="L84"><a href="#L84">84</a></span>
+<span class="ln" id="L85"><a href="#L85">85</a></span>
+<span class="ln" id="L86"><a href="#L86">86</a></span><span class="com">(** ** The proof</span>
+<span class="ln" id="L87"><a href="#L87">87</a></span>
+<span class="ln" id="L88"><a href="#L88">88</a></span><span class="com">Fix a derivation of [M = N], a closing FPL context [K] and an outcome</span>
+<span class="ln" id="L89"><a href="#L89">89</a></span><span class="com">[o]. Compile FPL into PL realizers with three extra services: a binary</span>
+<span class="ln" id="L90"><a href="#L90">90</a></span><span class="com">choice, a label supply and control. One fixed observer [R] reads the</span>
+<span class="ln" id="L91"><a href="#L91">91</a></span><span class="com">answers the program asks for.</span>
+<span class="ln" id="L92"><a href="#L92">92</a></span>
+<span class="ln" id="L93"><a href="#L93">93</a></span><span class="com">&lt;&lt;</span>
+<span class="ln" id="L94"><a href="#L94">94</a></span><span class="com">K[M] ⇓ o   iff   R accepts the compiled K[M] with o      (step 3)</span>
+<span class="ln" id="L95"><a href="#L95">95</a></span><span class="com">           iff   R accepts the compiled K[N] with o      (steps 1, 2)</span>
+<span class="ln" id="L96"><a href="#L96">96</a></span><span class="com">           iff   K[N] ⇓ o                                (step 3)</span>
+<span class="ln" id="L97"><a href="#L97">97</a></span><span class="com">&gt;&gt;</span>
+<span class="ln" id="L98"><a href="#L98">98</a></span>
+<span class="ln" id="L99"><a href="#L99">99</a></span><span class="com">[transfer_context] is this calculation for any [Observational.adequate]</span>
+<span class="ln" id="L100"><a href="#L100">100</a></span><span class="com">implementation of allocation. *)</span>
+<span class="ln" id="L101"><a href="#L101">101</a></span>
+<span class="ln" id="L102"><a href="#L102">102</a></span>
+<span class="ln" id="L103"><a href="#L103">103</a></span><span class="com">(** *** Step 1. PL is sound for interactive tests</span>
+<span class="ln" id="L104"><a href="#L104">104</a></span>
+<span class="ln" id="L105"><a href="#L105">105</a></span><span class="com">A test is a protocol: a transition system, a start state and a</span>
+<span class="ln" id="L106"><a href="#L106">106</a></span><span class="com">requested answer. It may exchange messages with the program. The PL</span>
+<span class="ln" id="L107"><a href="#L107">107</a></span><span class="com">model needs three laws of acceptance: pure steps preserve it, the zeroth</span>
+<span class="ln" id="L108"><a href="#L108">108</a></span><span class="com">fixpoint approximant is never accepted, and a fixpoint is accepted iff</span>
+<span class="ln" id="L109"><a href="#L109">109</a></span><span class="com">some approximant is.</span>
+<span class="ln" id="L110"><a href="#L110">110</a></span>
+<span class="ln" id="L111"><a href="#L111">111</a></span><span class="com">- The laws: [observations], with fields [accepts_step],</span>
+<span class="ln" id="L112"><a href="#L112">112</a></span><span class="com">  [rejects_bottom], [accepts_fix].</span>
+<span class="ln" id="L113"><a href="#L113">113</a></span><span class="com">- Protocols and runs: [Protocol.protocol], [Protocol.runs],</span>
+<span class="ln" id="L114"><a href="#L114">114</a></span><span class="com">  [Protocol.transcript].</span>
+<span class="ln" id="L115"><a href="#L115">115</a></span><span class="com">- The laws hold for every protocol: [fix_observation],</span>
+<span class="ln" id="L116"><a href="#L116">116</a></span><span class="com">  [interactive_observations].</span>
+<span class="ln" id="L117"><a href="#L117">117</a></span><span class="com">- The relational interpretation of PL types over these tests:</span>
+<span class="ln" id="L118"><a href="#L118">118</a></span><span class="com">  [Types.CPER], [Types.renv], [Types.diag].</span>
+<span class="ln" id="L119"><a href="#L119">119</a></span><span class="com">- Soundness of the PL rules, then the equation as a relation between</span>
+<span class="ln" id="L120"><a href="#L120">120</a></span><span class="com">  erasures: [Source.Soundness.soundness], [Source.Soundness.equation_in_model]. *)</span>
+<span class="ln" id="L121"><a href="#L121">121</a></span>
+<span class="ln" id="L122"><a href="#L122">122</a></span>
+<span class="ln" id="L123"><a href="#L123">123</a></span><span class="com">(** *** Step 2. Compiled contexts respect the model</span>
+<span class="ln" id="L124"><a href="#L124">124</a></span>
+<span class="ln" id="L125"><a href="#L125">125</a></span><span class="com">&lt;&lt;</span>
+<span class="ln" id="L126"><a href="#L126">126</a></span><span class="com">Case A  ↦  dictionary W A  =  U(A → F W) × U(W → Opt A)</span>
+<span class="ln" id="L127"><a href="#L127">127</a></span><span class="com">OSum    ↦  dynamic W       =  U(F W)</span>
+<span class="ln" id="L128"><a href="#L128">128</a></span><span class="com">new     ↦  call the allocator, of type  generator W</span>
+<span class="ln" id="L129"><a href="#L129">129</a></span><span class="com">&gt;&gt;</span>
+<span class="ln" id="L130"><a href="#L130">130</a></span>
+<span class="ln" id="L131"><a href="#L131">131</a></span><span class="com">The allocator is an ordinary typed PL term. Its six free variables are</span>
+<span class="ln" id="L132"><a href="#L132">132</a></span><span class="com">the services: control, choice, the label reader and three marks. Their</span>
+<span class="ln" id="L133"><a href="#L133">133</a></span><span class="com">realizers are typed in the model, so the allocator is related to itself</span>
+<span class="ln" id="L134"><a href="#L134">134</a></span><span class="com">at every payload relation.</span>
+<span class="ln" id="L135"><a href="#L135">135</a></span>
+<span class="ln" id="L136"><a href="#L136">136</a></span><span class="com">- The type translation: [Language.dictionary], [Language.dynamic],</span>
+<span class="ln" id="L137"><a href="#L137">137</a></span><span class="com">  [Language.generator], [Language.hV].</span>
+<span class="ln" id="L138"><a href="#L138">138</a></span><span class="com">- The services and their typing: [Interaction.Model.chooser], [Interaction.Model.choice_typed],</span>
+<span class="ln" id="L139"><a href="#L139">139</a></span><span class="com">  [Interaction.Model.reader], [Interaction.Model.read_typed],</span>
+<span class="ln" id="L140"><a href="#L140">140</a></span><span class="com">  [Interaction.Model.controller], [Interaction.Model.control_typed],</span>
+<span class="ln" id="L141"><a href="#L141">141</a></span><span class="com">  [Interaction.Model.label_typed], [Interaction.Model.methods_typed].</span>
+<span class="ln" id="L142"><a href="#L142">142</a></span><span class="com">- Resuming a saved stack: [Interaction.Model.resume], [Interaction.Model.resume_obs],</span>
+<span class="ln" id="L143"><a href="#L143">143</a></span><span class="com">  [Interaction.Model.escape_related].</span>
+<span class="ln" id="L144"><a href="#L144">144</a></span><span class="com">- The allocator: [Interaction.Dictionary.send], [Interaction.Dictionary.receive],</span>
+<span class="ln" id="L145"><a href="#L145">145</a></span><span class="com">  [Interaction.Dictionary.allocate],</span>
+<span class="ln" id="L146"><a href="#L146">146</a></span><span class="com">  [Interaction.Dictionary.allocator_typed],</span>
+<span class="ln" id="L147"><a href="#L147">147</a></span><span class="com">  [Interaction.Dictionary.supplies_dictionaries].</span>
+<span class="ln" id="L148"><a href="#L148">148</a></span><span class="com">- Induction on the context: [Compatibility.context_compat],</span>
+<span class="ln" id="L149"><a href="#L149">149</a></span><span class="com">  [Compatibility.clients_respect_equations]. *)</span>
+<span class="ln" id="L150"><a href="#L150">150</a></span>
+<span class="ln" id="L151"><a href="#L151">151</a></span>
+<span class="ln" id="L152"><a href="#L152">152</a></span><span class="com">(** *** Step 3. The allocator is adequate</span>
+<span class="ln" id="L153"><a href="#L153">153</a></span>
+<span class="ln" id="L154"><a href="#L154">154</a></span><span class="com">A successful match means sender and receiver came from the same</span>
+<span class="ln" id="L155"><a href="#L155">155</a></span><span class="com">allocation. The run returns to that allocation, saves one side, re-runs</span>
+<span class="ln" id="L156"><a href="#L156">156</a></span><span class="com">the client, and joins the other side at the shared type. The observer</span>
+<span class="ln" id="L157"><a href="#L157">157</a></span><span class="com">records allocations, saved sides and the inspection being completed, so</span>
+<span class="ln" id="L158"><a href="#L158">158</a></span><span class="com">it never inspects a payload. A miss needs two distinct logical keys.</span>
+<span class="ln" id="L159"><a href="#L159">159</a></span>
+<span class="ln" id="L160"><a href="#L160">160</a></span><span class="com">- The observer (the certificate): [Runtime.memory], [Runtime.offer],</span>
+<span class="ln" id="L161"><a href="#L161">161</a></span><span class="com">  [Runtime.observer], [Runtime.observes].</span>
+<span class="ln" id="L162"><a href="#L162">162</a></span><span class="com">- Its records: [Journal.permitted], [Journal.performs],</span>
+<span class="ln" id="L163"><a href="#L163">163</a></span><span class="com">  [Journal.pending].</span>
+<span class="ln" id="L164"><a href="#L164">164</a></span><span class="com">- Native runs and replay schedules agree:</span>
+<span class="ln" id="L165"><a href="#L165">165</a></span><span class="com">  [Completeness.observation_iff_schedule], with routing in [Routing.cover].</span>
+<span class="ln" id="L166"><a href="#L166">166</a></span><span class="com">- Schedules and observer runs agree: [Simulation.runtime_exact].</span>
+<span class="ln" id="L167"><a href="#L167">167</a></span><span class="com">- Together: [Simulation.ordinary_observation]. *)</span>
+<span class="ln" id="L168"><a href="#L168">168</a></span>
+<span class="ln" id="L169"><a href="#L169">169</a></span>
+<span class="ln" id="L170"><a href="#L170">170</a></span><span class="com">(** *** Putting it together</span>
+<span class="ln" id="L171"><a href="#L171">171</a></span>
+<span class="ln" id="L172"><a href="#L172">172</a></span><span class="com">[codexClean2.Literal.native] packages the allocator.</span>
+<span class="ln" id="L173"><a href="#L173">173</a></span><span class="com">[codexClean2.Literal.native_observation] is adequacy for it.</span>
+<span class="ln" id="L174"><a href="#L174">174</a></span><span class="com">[codexClean2.Literal.literal] applies [transfer_context]. *)</span>
+<span class="ln" id="L175"><a href="#L175">175</a></span>
+<span class="ln" id="L176"><a href="#L176">176</a></span>
+<span class="ln" id="L177"><a href="#L177">177</a></span><span class="com">(** ** Examples</span>
+<span class="ln" id="L178"><a href="#L178">178</a></span>
+<span class="ln" id="L179"><a href="#L179">179</a></span><span class="com">- One key, inject [true], match with the same key. Every passing test</span>
+<span class="ln" id="L180"><a href="#L180">180</a></span><span class="com">  replays right after the allocation, and a claimed mismatch is</span>
+<span class="ln" id="L181"><a href="#L181">181</a></span><span class="com">  rejected: [Tag.every_test_replays], [Tag.captured_wrong_answer].</span>
+<span class="ln" id="L182"><a href="#L182">182</a></span><span class="com">- Two keys, the second sent under the first. The native run takes four</span>
+<span class="ln" id="L183"><a href="#L183">183</a></span><span class="com">  steps. A passing test exists, and none of them saves only payloads or</span>
+<span class="ln" id="L184"><a href="#L184">184</a></span><span class="com">  only replies: [TwoKeys.four_steps], [TwoKeys.exacting_client]. *)</span>
+<span class="ln" id="L185"><a href="#L185">185</a></span>
+<span class="ln" id="L186"><a href="#L186">186</a></span><span class="com">(** ** Differences from the clean proof in [F-realizers.md]</span>
+<span class="ln" id="L187"><a href="#L187">187</a></span>
+<span class="ln" id="L188"><a href="#L188">188</a></span><span class="com">- Answers. Clean: choose x from D, over first-order data. Here: the</span>
+<span class="ln" id="L189"><a href="#L189">189</a></span><span class="com">  test is a tape of marks, Booleans and natural-number labels, read by</span>
+<span class="ln" id="L190"><a href="#L190">190</a></span><span class="com">  [Interaction.Model.chooser], [Interaction.Model.reader] and three</span>
+<span class="ln" id="L191"><a href="#L191">191</a></span><span class="com">  [Interaction.Model.guard]s.</span>
+<span class="ln" id="L192"><a href="#L192">192</a></span><span class="com">- The certificate [Cert w]. Here: the observer [Runtime.observer] with</span>
+<span class="ln" id="L193"><a href="#L193">193</a></span><span class="com">  its [Runtime.offer]s.</span>
+<span class="ln" id="L194"><a href="#L194">194</a></span><span class="com">- Replay. Here the schedule comes from [codexClean]&#x27;s bidirectional</span>
+<span class="ln" id="L195"><a href="#L195">195</a></span><span class="com">  machine ([Bidirectional.run]).</span>
+<span class="ln" id="L196"><a href="#L196">196</a></span><span class="com">- [OSum]. Clean: [U(∀Z̲. U Z̲ → Z̲)]. Here: [U(F W)].</span>
+<span class="ln" id="L197"><a href="#L197">197</a></span><span class="com">- Existentials. Not covered here. *)</span>
+<span class="ln" id="L198"><a href="#L198">198</a></span>
+<span class="ln" id="L199"><a href="#L199">199</a></span><span class="com">(** ** Build</span>
+<span class="ln" id="L200"><a href="#L200">200</a></span>
+<span class="ln" id="L201"><a href="#L201">201</a></span><span class="com">&lt;&lt;</span>
+<span class="ln" id="L202"><a href="#L202">202</a></span><span class="com">python3 check.py Literal       # literal transfer, 88 files</span>
+<span class="ln" id="L203"><a href="#L203">203</a></span><span class="com">python3 check.py Main          # adds the wrapped corollaries (needs Iris)</span>
+<span class="ln" id="L204"><a href="#L204">204</a></span><span class="com">python3 doc/build_html.py      # these pages, html/index.html</span>
+<span class="ln" id="L205"><a href="#L205">205</a></span><span class="com">&gt;&gt;</span>
+<span class="ln" id="L206"><a href="#L206">206</a></span><span class="com">*)</span>
+<span class="ln" id="L207"><a href="#L207">207</a></span></pre></main></body></html>

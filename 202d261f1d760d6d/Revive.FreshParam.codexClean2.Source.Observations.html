@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Revive.FreshParam.codexClean2.Source.Observations</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<nav><a href="index.html">Home</a><a href="modules.html">All modules</a><span>Revive.FreshParam.codexClean2.Source.Observations</span></nav>
+<main><h1><code>Revive.FreshParam.codexClean2.Source.Observations</code></h1><p class="d">Source: <code>Revive/FreshParam/codexClean2/Source/Observations.v</code></p><pre class="src"><span class="ln" id="L1"><a href="#L1">1</a></span><span class="com">(* The operational interface of the PL model. A test includes any initial</span>
+<span class="ln" id="L2"><a href="#L2">2</a></span><span class="com">   state of the observer and the finite answer it seeks. Only source steps</span>
+<span class="ln" id="L3"><a href="#L3">3</a></span><span class="com">   and finite approximations to recursion enter the laws. *)</span>
+<span class="ln" id="L4"><a href="#L4">4</a></span><span class="kw">From</span> Stdlib <span class="kw">Require</span> <span class="kw">Import</span> List.
+<span class="ln" id="L5"><a href="#L5">5</a></span><span class="kw">From</span> Revive.FreshParam <span class="kw">Require</span> <span class="kw">Export</span> Unwind.
+<span class="ln" id="L6"><a href="#L6">6</a></span>
+<span class="ln" id="L7"><a href="#L7">7</a></span><span class="kw">Record</span> <a id="observations" class="def" href="#observations">observations</a> := {
+<span class="ln" id="L8"><a href="#L8">8</a></span>  <a id="test" class="def" href="#test">test</a> : <span class="kw">Type</span>;
+<span class="ln" id="L9"><a href="#L9">9</a></span>  <a id="accepts" class="def" href="#accepts">accepts</a> : <a class="ref" href="Revive.FreshParam.codexClean2.Source.Observations.html#test">test</a> -&gt; <a class="ref" href="Revive.FreshParam.gen.UC_syntax.html#Core.uc">uc</a> -&gt; <span class="kw">Prop</span>;
+<span class="ln" id="L10"><a href="#L10">10</a></span>  <a id="accepts_step" class="def" href="#accepts_step">accepts_step</a> : <span class="kw">forall</span> t m n, m ⤳ n -&gt; (<a class="ref" href="Revive.FreshParam.codexClean2.Source.Observations.html#accepts">accepts</a> t m &lt;-&gt; <a class="ref" href="Revive.FreshParam.codexClean2.Source.Observations.html#accepts">accepts</a> t n);
+<span class="ln" id="L11"><a href="#L11">11</a></span>  <a id="rejects_bottom" class="def" href="#rejects_bottom">rejects_bottom</a> : <span class="kw">forall</span> t stack m, ~ <a class="ref" href="Revive.FreshParam.codexClean2.Source.Observations.html#accepts">accepts</a> t (<a class="ref" href="Revive.FreshParam.Unwind.html#plug">plug</a> stack (<a class="ref" href="Revive.FreshParam.gen.UC_syntax.html#Core.UFixN">UFixN</a> 0 m));
+<span class="ln" id="L12"><a href="#L12">12</a></span>  <a id="accepts_fix" class="def" href="#accepts_fix">accepts_fix</a> : <span class="kw">forall</span> t stack m,
+<span class="ln" id="L13"><a href="#L13">13</a></span>      <a class="ref" href="Revive.FreshParam.codexClean2.Source.Observations.html#accepts">accepts</a> t (<a class="ref" href="Revive.FreshParam.Unwind.html#plug">plug</a> stack (<a class="ref" href="Revive.FreshParam.gen.UC_syntax.html#Core.UFix">UFix</a> m)) &lt;-&gt;
+<span class="ln" id="L14"><a href="#L14">14</a></span>      <span class="kw">exists</span> n, <a class="ref" href="Revive.FreshParam.codexClean2.Source.Observations.html#accepts">accepts</a> t (<a class="ref" href="Revive.FreshParam.Unwind.html#plug">plug</a> stack (<a class="ref" href="Revive.FreshParam.gen.UC_syntax.html#Core.UFixN">UFixN</a> n m))
+<span class="ln" id="L15"><a href="#L15">15</a></span>}.
+<span class="ln" id="L16"><a href="#L16">16</a></span><span class="kw">Arguments</span> <a class="ref" href="Revive.FreshParam.codexClean2.Source.Observations.html#accepts">accepts</a> {_} _ _.
+<span class="ln" id="L17"><a href="#L17">17</a></span><span class="kw">Arguments</span> <a class="ref" href="Revive.FreshParam.codexClean2.Source.Observations.html#accepts_step">accepts_step</a> {_} _ _ _ _.
+<span class="ln" id="L18"><a href="#L18">18</a></span><span class="kw">Arguments</span> <a class="ref" href="Revive.FreshParam.codexClean2.Source.Observations.html#rejects_bottom">rejects_bottom</a> {_} _ _ _.
+<span class="ln" id="L19"><a href="#L19">19</a></span><span class="kw">Arguments</span> <a class="ref" href="Revive.FreshParam.codexClean2.Source.Observations.html#accepts_fix">accepts_fix</a> {_} _ _ _.
+<span class="ln" id="L20"><a href="#L20">20</a></span>
+<span class="ln" id="L21"><a href="#L21">21</a></span><span class="kw">Lemma</span> <a id="accepts_steps" class="def" href="#accepts_steps">accepts_steps</a> {O} (t : <a class="ref" href="Revive.FreshParam.codexClean2.Source.Observations.html#test">test</a> O) m n :
+<span class="ln" id="L22"><a href="#L22">22</a></span>  m ⤳* n -&gt; (<a class="ref" href="Revive.FreshParam.codexClean2.Source.Observations.html#accepts">accepts</a> t m &lt;-&gt; <a class="ref" href="Revive.FreshParam.codexClean2.Source.Observations.html#accepts">accepts</a> t n).
+<span class="ln" id="L23"><a href="#L23">23</a></span><span class="kw">Proof</span>.
+<span class="ln" id="L24"><a href="#L24">24</a></span>  <span class="tac">induction</span> 1 <span class="kw">as</span> [|m n p step _ IH]; [<span class="tac">reflexivity</span>|].
+<span class="ln" id="L25"><a href="#L25">25</a></span>  <span class="tac">rewrite</span> (<a class="ref" href="Revive.FreshParam.codexClean2.Source.Observations.html#accepts_step">accepts_step</a> t m n step). <span class="tac">exact</span> IH.
+<span class="ln" id="L26"><a href="#L26">26</a></span><span class="kw">Qed</span>.
+<span class="ln" id="L27"><a href="#L27">27</a></span>
+<span class="ln" id="L28"><a href="#L28">28</a></span><span class="com">(* Ordinary terminating observations instantiate the same interface. *)</span>
+<span class="ln" id="L29"><a href="#L29">29</a></span><span class="kw">Definition</span> <a id="pure_observations" class="def" href="#pure_observations">pure_observations</a> : <a class="ref" href="Revive.FreshParam.codexClean2.Source.Observations.html#observations">observations</a>.
+<span class="ln" id="L30"><a href="#L30">30</a></span><span class="kw">Proof</span>.
+<span class="ln" id="L31"><a href="#L31">31</a></span>  <span class="tac">refine</span> {| <a class="ref" href="Revive.FreshParam.codexClean2.Source.Observations.html#test">test</a> := { o : <a class="ref" href="Revive.FreshParam.gen.UC_syntax.html#Core.uc">uc</a> | <a class="ref" href="Revive.FreshParam.Unwind.html#obs">obs</a> o };
+<span class="ln" id="L32"><a href="#L32">32</a></span>            <a class="ref" href="Revive.FreshParam.codexClean2.Source.Observations.html#accepts">accepts</a> := <span class="kw">fun</span> t c =&gt; c ⇓ proj1_sig t |}.
+<span class="ln" id="L33"><a href="#L33">33</a></span>  - <span class="tac">intros</span> [o Ho] m n Hmn. <span class="tac">apply</span> <a class="ref" href="Revive.FreshParam.Realizers.html#ueval_step">ueval_step</a>, Hmn.
+<span class="ln" id="L34"><a href="#L34">34</a></span>  - <span class="tac">intros</span> [o Ho] stack m. <span class="tac">apply</span> <a class="ref" href="Revive.FreshParam.Unwind.html#loop_no_eval">loop_no_eval</a>, <a class="ref" href="Revive.FreshParam.Unwind.html#plug_step">plug_step</a>, <a class="ref" href="Revive.FreshParam.Realizers.html#US_Fix0">US_Fix0</a>.
+<span class="ln" id="L35"><a href="#L35">35</a></span>  - <span class="tac">intros</span> [o Ho] stack m. <span class="tac">split</span>; [<span class="tac">apply</span> <a class="ref" href="Revive.FreshParam.Unwind.html#unwind_fix">unwind_fix</a>, Ho|].
+<span class="ln" id="L36"><a href="#L36">36</a></span>    <span class="tac">intros</span> [n Hn]. <span class="tac">eapply</span> <a class="ref" href="Revive.FreshParam.Unwind.html#unwind_fixN">unwind_fixN</a>; <span class="tac">eassumption</span>.
+<span class="ln" id="L37"><a href="#L37">37</a></span><span class="kw">Defined</span>.
+<span class="ln" id="L38"><a href="#L38">38</a></span></pre></main></body></html>

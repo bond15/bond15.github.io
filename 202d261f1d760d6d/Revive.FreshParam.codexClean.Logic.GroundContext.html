@@ -1,0 +1,65 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Revive.FreshParam.codexClean.Logic.GroundContext</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<nav><a href="index.html">Home</a><a href="modules.html">All modules</a><span>Revive.FreshParam.codexClean.Logic.GroundContext</span></nav>
+<main><h1><code>Revive.FreshParam.codexClean.Logic.GroundContext</code></h1><p class="d">Source: <code>Revive/FreshParam/codexClean/Logic/GroundContext.v</code></p><pre class="src"><span class="ln" id="L1"><a href="#L1">1</a></span><span class="com">(* A contextual observation principle for Obs. The computation under the hole</span>
+<span class="ln" id="L2"><a href="#L2">2</a></span><span class="com">   can be duplicated in a thunk or under fix. Each reachable active instance</span>
+<span class="ln" id="L3"><a href="#L3">3</a></span><span class="com">   occupies the entire evaluation position: every nonempty evaluation stack</span>
+<span class="ln" id="L4"><a href="#L4">4</a></span><span class="com">   requires an arrow or a universal type at its head. *)</span>
+<span class="ln" id="L5"><a href="#L5">5</a></span><span class="kw">From</span> Stdlib <span class="kw">Require</span> <span class="kw">Import</span> List.
+<span class="ln" id="L6"><a href="#L6">6</a></span><span class="kw">Require</span> <span class="kw">Import</span> Revive.gen.core Revive.gen.unscoped.
+<span class="ln" id="L7"><a href="#L7">7</a></span><span class="kw">From</span> Revive.FreshParam <span class="kw">Require</span> <span class="kw">Import</span> OblTests.
+<span class="ln" id="L8"><a href="#L8">8</a></span><span class="kw">Import</span> ListNotations.
+<span class="ln" id="L9"><a href="#L9">9</a></span>
+<span class="ln" id="L10"><a href="#L10">10</a></span><span class="kw">From</span> Revive.FreshParam.codexClean.Logic <span class="kw">Require</span> Marked.
+<span class="ln" id="L11"><a href="#L11">11</a></span>
+<span class="ln" id="L12"><a href="#L12">12</a></span><span class="kw">Definition</span> <a id="result_cm" class="def" href="#result_cm">result_cm</a> (o : option <a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.vl">vl</a>) : <a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.cm">cm</a> :=
+<span class="ln" id="L13"><a href="#L13">13</a></span>  <span class="kw">match</span> o <span class="kw">with</span> Some b =&gt; <a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.Halt">Halt</a> b | None =&gt; <a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.Err">Err</a> <span class="kw">end</span>.
+<span class="ln" id="L14"><a href="#L14">14</a></span><span class="kw">Definition</span> <a id="ground_outcome" class="def" href="#ground_outcome">ground_outcome</a> (S : list <a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.vty">vty</a>) (M : <a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.cm">cm</a>) (o : option <a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.vl">vl</a>) : <span class="kw">Prop</span> :=
+<span class="ln" id="L15"><a href="#L15">15</a></span>  <span class="kw">exists</span> S&#x27;, ⟨S ∣ M⟩ ↦* ⟨S&#x27; ∣ <a class="ref" href="Revive.FreshParam.codexClean.Logic.GroundContext.html#result_cm">result_cm</a> o⟩.
+<span class="ln" id="L16"><a href="#L16">16</a></span>
+<span class="ln" id="L17"><a href="#L17">17</a></span><span class="kw">Lemma</span> <a id="ground_active_type" class="def" href="#ground_active_type">ground_active_type</a> P Q m a b :
+<span class="ln" id="L18"><a href="#L18">18</a></span>  <a class="ref" href="Revive.FreshParam.codexClean.Logic.Marked.html#active">Marked.active</a> (<a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.Halt">Halt</a> <a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.VTru">VTru</a>) P Q m a b -&gt;
+<span class="ln" id="L19"><a href="#L19">19</a></span>  <span class="kw">forall</span> S B, <a class="ref" href="Revive.FreshParam.Typing.html#FPL">FPL</a> ∣ S ∣ [] ⊢c m : B -&gt; B = <a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.TObs">TObs</a>.
+<span class="ln" id="L20"><a href="#L20">20</a></span><span class="kw">Proof</span>.
+<span class="ln" id="L21"><a href="#L21">21</a></span>  <span class="tac">induction</span> 1; <span class="tac">intros</span> S B0 HT; <span class="tac">inversion</span> HT; <span class="tac">subst</span>; <span class="tac">try</span> <span class="tac">reflexivity</span>;
+<span class="ln" id="L22"><a href="#L22">22</a></span>  <span class="kw">match</span> goal <span class="kw">with</span> H : <a class="ref" href="Revive.FreshParam.Typing.html#FPL">FPL</a> ∣ _ ∣ [] ⊢c _ : _ |- _ =&gt;
+<span class="ln" id="L23"><a href="#L23">23</a></span>    <span class="tac">specialize</span> (IHactive _ _ H); <span class="tac">discriminate</span>
+<span class="ln" id="L24"><a href="#L24">24</a></span>  <span class="kw">end</span>.
+<span class="ln" id="L25"><a href="#L25">25</a></span><span class="kw">Qed</span>.
+<span class="ln" id="L26"><a href="#L26">26</a></span>
+<span class="ln" id="L27"><a href="#L27">27</a></span><span class="kw">Lemma</span> <a id="context_match" class="def" href="#context_match">context_match</a> P Q :
+<span class="ln" id="L28"><a href="#L28">28</a></span>  (<span class="kw">forall</span> tv tc g tv&#x27; tc&#x27; g&#x27; S o,
+<span class="ln" id="L29"><a href="#L29">29</a></span>    <a class="ref" href="Revive.FreshParam.codexClean.Logic.GroundContext.html#ground_outcome">ground_outcome</a> S (<a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.subst_cm">subst_cm</a> tv tc g P) o -&gt;
+<span class="ln" id="L30"><a href="#L30">30</a></span>    <a class="ref" href="Revive.FreshParam.codexClean.Logic.GroundContext.html#ground_outcome">ground_outcome</a> S (<a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.subst_cm">subst_cm</a> tv&#x27; tc&#x27; g&#x27; Q) o) -&gt;
+<span class="ln" id="L31"><a href="#L31">31</a></span>  <span class="kw">forall</span> Γ C o, <a class="ref" href="Revive.FreshParam.CtxEquiv.html#ctx_typed">ctx_typed</a> <a class="ref" href="Revive.FreshParam.Typing.html#FPL">FPL</a> C Γ <a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.TObs">TObs</a> -&gt;
+<span class="ln" id="L32"><a href="#L32">32</a></span>    <a class="ref" href="Revive.FreshParam.codexClean.Logic.GroundContext.html#ground_outcome">ground_outcome</a> [] (<a class="ref" href="Revive.FreshParam.CtxEquiv.html#cplug">cplug</a> C P) o -&gt; <a class="ref" href="Revive.FreshParam.codexClean.Logic.GroundContext.html#ground_outcome">ground_outcome</a> [] (<a class="ref" href="Revive.FreshParam.CtxEquiv.html#cplug">cplug</a> C Q) o.
+<span class="ln" id="L33"><a href="#L33">33</a></span><span class="kw">Proof</span>.
+<span class="ln" id="L34"><a href="#L34">34</a></span>  <span class="tac">intros</span> H Γ C o HC.
+<span class="ln" id="L35"><a href="#L35">35</a></span>  <span class="tac">eapply</span> (<a class="ref" href="Revive.FreshParam.codexClean.Logic.Marked.html#context_match">Marked.context_match</a> (<a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.Halt">Halt</a> <a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.VTru">VTru</a>) P Q); [ | |<span class="tac">exact</span> HC].
+<span class="ln" id="L36"><a href="#L36">36</a></span>  - <span class="tac">intros</span> S m a b obs Ha HT Hl. <span class="tac">destruct</span> Ha; [<span class="tac">eapply</span> H; <span class="tac">eassumption</span> |..];
+<span class="ln" id="L37"><a href="#L37">37</a></span>    <span class="tac">inversion</span> HT; <span class="tac">subst</span>;
+<span class="ln" id="L38"><a href="#L38">38</a></span>    <span class="kw">match</span> goal <span class="kw">with</span> Hx : <a class="ref" href="Revive.FreshParam.codexClean.Logic.Marked.html#active">Marked.active</a> _ _ _ ?m _ _, Ht : <a class="ref" href="Revive.FreshParam.Typing.html#FPL">FPL</a> ∣ _ ∣ [] ⊢c ?m : _ |- _ =&gt;
+<span class="ln" id="L39"><a href="#L39">39</a></span>      <span class="tac">discriminate</span> (<a class="ref" href="Revive.FreshParam.codexClean.Logic.GroundContext.html#ground_active_type">ground_active_type</a> _ _ _ _ _ Hx _ _ Ht)
+<span class="ln" id="L40"><a href="#L40">40</a></span>    <span class="kw">end</span>.
+<span class="ln" id="L41"><a href="#L41">41</a></span>  - <span class="tac">constructor</span>. <span class="tac">constructor</span>.
+<span class="ln" id="L42"><a href="#L42">42</a></span><span class="kw">Qed</span>.
+<span class="ln" id="L43"><a href="#L43">43</a></span>
+<span class="ln" id="L44"><a href="#L44">44</a></span><span class="kw">Theorem</span> <a id="ground_context" class="def" href="#ground_context">ground_context</a> Γ P Q :
+<span class="ln" id="L45"><a href="#L45">45</a></span>  <a class="ref" href="Revive.FreshParam.Typing.html#FPL">FPL</a> ∣ [] ∣ Γ ⊢c P : <a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.TObs">TObs</a> -&gt; <a class="ref" href="Revive.FreshParam.Typing.html#FPL">FPL</a> ∣ [] ∣ Γ ⊢c Q : <a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.TObs">TObs</a> -&gt;
+<span class="ln" id="L46"><a href="#L46">46</a></span>  (<span class="kw">forall</span> tv tc g tv&#x27; tc&#x27; g&#x27; S o,
+<span class="ln" id="L47"><a href="#L47">47</a></span>    <a class="ref" href="Revive.FreshParam.codexClean.Logic.GroundContext.html#ground_outcome">ground_outcome</a> S (<a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.subst_cm">subst_cm</a> tv tc g P) o &lt;-&gt;
+<span class="ln" id="L48"><a href="#L48">48</a></span>    <a class="ref" href="Revive.FreshParam.codexClean.Logic.GroundContext.html#ground_outcome">ground_outcome</a> S (<a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.subst_cm">subst_cm</a> tv&#x27; tc&#x27; g&#x27; Q) o) -&gt;
+<span class="ln" id="L49"><a href="#L49">49</a></span>  Γ ⊢FPL P ≅ Q : <a class="ref" href="Revive.FreshParam.gen.FP_syntax.html#Core.TObs">TObs</a>.
+<span class="ln" id="L50"><a href="#L50">50</a></span><span class="kw">Proof</span>.
+<span class="ln" id="L51"><a href="#L51">51</a></span>  <span class="tac">intros</span> HP HQ Hunif. <span class="tac">split</span>; [<span class="tac">exact</span> HP | <span class="tac">split</span>; [<span class="tac">exact</span> HQ |]].
+<span class="ln" id="L52"><a href="#L52">52</a></span>  <span class="tac">intros</span> C HC.
+<span class="ln" id="L53"><a href="#L53">53</a></span>  <span class="tac">assert</span> (Ho : <span class="kw">forall</span> o, <a class="ref" href="Revive.FreshParam.codexClean.Logic.GroundContext.html#ground_outcome">ground_outcome</a> [] (<a class="ref" href="Revive.FreshParam.CtxEquiv.html#cplug">cplug</a> C P) o &lt;-&gt; <a class="ref" href="Revive.FreshParam.codexClean.Logic.GroundContext.html#ground_outcome">ground_outcome</a> [] (<a class="ref" href="Revive.FreshParam.CtxEquiv.html#cplug">cplug</a> C Q) o).
+<span class="ln" id="L54"><a href="#L54">54</a></span>  { <span class="tac">intros</span> o. <span class="tac">split</span>; <span class="tac">apply</span> <a class="ref" href="Revive.FreshParam.codexClean.Logic.GroundContext.html#context_match">context_match</a> <span class="kw">with</span> (Γ := Γ); <span class="tac">try</span> <span class="tac">exact</span> HC.
+<span class="ln" id="L55"><a href="#L55">55</a></span>    - <span class="tac">intros</span>. <span class="tac">eapply</span> Hunif; <span class="tac">eassumption</span>.
+<span class="ln" id="L56"><a href="#L56">56</a></span>    - <span class="tac">intros</span>. <span class="tac">eapply</span> Hunif; <span class="tac">eassumption</span>. }
+<span class="ln" id="L57"><a href="#L57">57</a></span>  <span class="tac">split</span>; [<span class="tac">intros</span> b; <span class="tac">apply</span> (Ho (Some b)) | <span class="tac">apply</span> (Ho None)].
+<span class="ln" id="L58"><a href="#L58">58</a></span><span class="kw">Qed</span>.
+<span class="ln" id="L59"><a href="#L59">59</a></span>
+<span class="ln" id="L60"><a href="#L60">60</a></span><span class="kw">Print</span> <span class="kw">Assumptions</span> <a class="ref" href="Revive.FreshParam.codexClean.Logic.GroundContext.html#ground_context">ground_context</a>.
+<span class="ln" id="L61"><a href="#L61">61</a></span></pre></main></body></html>
