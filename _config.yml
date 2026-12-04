@@ -254,6 +254,10 @@ defaults:
       path: "14fd01900c524595"
     values:
       sitemap: false
+  - scope:
+      path: "d1668e1fe253247f"
+    values:
+      sitemap: false
   # _teaching
   #- scope:
   #    path: ""
