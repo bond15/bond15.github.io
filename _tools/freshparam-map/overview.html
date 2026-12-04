@@ -1,0 +1,40 @@
+<h1>Fresh Parametricity</h1>
+<p>ℒ is polymorphic call-by-push-value with recursion and error. Its extension ℒ<sub>OSum</sub> adds an open sum and fresh case names. The <a href="https://github.com/um-catlab/Fresh-Parametricity/blob/@@REVISION@@/notes/freshparam.tex">note</a> asks which equations survive when a context can allocate a name, tag a value with it, and later test that tag. This map follows the <a href="https://github.com/um-catlab/Fresh-Parametricity/tree/@@REVISION@@/src">source files at <code>@@SHORT@@</code></a>.</p>
+
+<section id="syntax-and-typing">
+<h2>One syntax, two typing judgments</h2>
+<p>The two languages share a grammar. <a href="FP.sig.html#TEx"><code>FP.sig</code></a> distinguishes value types, computation types, values, and computations. Both languages have existential packages. A package carries a witness type and a value. Its eliminator opens the package under two binders, one for the hidden type and one for the value.</p>
+<!-- excerpt: FP.sig#Unpack -->
+<p>The signature declares <a href="FP.sig.html#nat"><code>nat : Type</code></a> so Autosubst can use Rocq’s natural numbers in <a href="FP.sig.html#VName"><code>VName : nat → vl</code></a>. The index identifies a runtime case name. Object-language value types are declared at <a href="FP.sig.html#vty"><code>vty</code></a>.</p>
+<p>The language index ℓ selects the rules for <a href="Typing.v.html#vtyped">values</a> and <a href="Typing.v.html#ctyped">computations</a>. The Rocq judgments carry the types of allocated names in Σ and the types of term variables in Γ. The note writes a separate context Θ for type variables. The Rocq rules treat their scope implicitly. For example, a value of type <code>Case A</code> can tag a value of type <code>A</code> to form an open sum only when ℓ is ℒ<sub>OSum</sub>.</p>
+<!-- excerpt: Typing.v#T_Inj -->
+</section>
+
+<section id="return-and-bind">
+<h2>Returning a value to a continuation</h2>
+<p>The note defines <i>F A</i> as <span>∀R. U(A → R) → R</span>, where <i>R</i> ranges over computation types. A caller chooses a result type and supplies a thunked continuation. <a href="Derived.v.html#ret"><code>ret A V</code></a> forces that continuation and passes it <i>V</i>.</p>
+<!-- excerpt: Derived.v#FTy -->
+<!-- excerpt: Derived.v#ret -->
+<p>In <code>bind A B M N</code>, <i>M</i> expects a continuation and <i>N</i> uses its argument. Bind instantiates <i>M</i> at the result type <i>B</i> and supplies the thunk of <span>λx. N</span>. The typing lemmas justify the note’s <code>ret V</code> and <code>x ← M; N</code>. <a href="Derived.v.html#T_Ret"><code>T_Ret</code></a> · <a href="Derived.v.html#T_Bind"><code>T_Bind</code></a></p>
+<!-- excerpt: Derived.v#bind -->
+</section>
+
+<section id="evaluation">
+<h2>Allocating and opening a case</h2>
+<p>A configuration pairs the list Σ of allocated names’ types with the running computation. <a href="OpSem.v.html#S_New"><code>S_New</code></a> appends the new payload type and substitutes the old length of Σ as the fresh name. Starting from an empty store, the first allocation at <code>Bool</code> creates name 0. If an encoder and decoder capture that same name, the encoder can construct <code>VInj (VName 0) VTru</code> and the decoder’s matching branch receives <code>VTru</code>. Testing a different name takes the other branch. <a href="OpSem.v.html#S_NoMatch"><code>S_NoMatch</code></a></p>
+<!-- excerpt: OpSem.v#S_Match -->
+<p><a href="OpSem.v.html#steps"><code>steps</code></a> closes reduction under finite sequences. Starting with an empty store, <a href="OpSem.v.html#halts"><code>halts</code></a> observes a final Boolean and <a href="OpSem.v.html#errs"><code>errs</code></a> observes error. <a href="OpSem.v.html#diverges"><code>diverges</code></a> says that every reachable configuration can take another step.</p>
+</section>
+
+<section id="contextual-equivalence">
+<h2>What can a closing context observe?</h2>
+<p>A context has one computation hole, which may sit under binders. For an open computation of type <i>B</i> in Γ, <a href="CtxEquiv.v.html#ctx_typed"><code>ctx_typed</code></a> selects the contexts of ℓ that close it at <code>Obs</code>. Two computations must both type at <i>B</i> in Γ, with no case names allocated initially. Every such context must then agree on each Boolean halt and on error when filled with either computation. <a href="CtxEquiv.v.html#same_outcome"><code>same_outcome</code></a></p>
+<!-- excerpt: CtxEquiv.v#ctx_equiv -->
+<p><a href="CtxEquiv.v.html#ctx_equiv_cong"><code>ctx_equiv_cong</code></a> proves that plugging equivalent computations into a typed context preserves equivalence. <a href="CtxEquiv.v.html#ctx_equiv_diverges"><code>ctx_equiv_diverges</code></a> proves that equivalent computations also agree on divergence in every closing context.</p>
+</section>
+
+<section id="motivating-example">
+<h2>The round-trip example and transfer</h2>
+<p>In §4 the two programs pass <code>true</code> through an encoder and decoder from an existential package. Once the decoder returns, one program halts with <code>true</code> and the other with <code>false</code>. Theorem 1 requires agreement in every closing ℒ context. Theorem 2 needs one closing ℒ<sub>OSum</sub> context. The note’s witness packages the shared-name encoder and decoder described above, so both round trips return and expose different final Booleans.</p>
+<p>The two theorems at this packaged interface and the note’s transfer theorem are open proof obligations for this checkout. <code>FP.sig</code> includes the <a href="FP.sig.html#PEq">syntax of logical equality</a>. The <a href="Revive.FreshParam.codexClean2.Everything.html#literal_transfer">earlier upstream proof map</a> records the separate development of literal transfer.</p>
+</section>

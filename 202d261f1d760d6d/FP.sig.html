@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FP.sig · Fresh Parametricity</title><link rel="stylesheet" href="style.css"></head>
+<body><nav><a href="index.html">Home</a><a href="modules.html">Modules</a></nav>
+<main><h1>src/FP.sig</h1><pre class="src"><span class="ln" id="L1"><a href="#L1">1</a></span><span class="com">-- L is polymorphic CBPV with error and recursion. L_OSum extends L with Case, OSum, and new.
+</span><span class="ln" id="L2"><a href="#L2">2</a></span><span class="com">-- Both languages share this syntax. Typing.v selects the language. The logic for L (PLLogic.v) is at the end.
+</span><span class="ln" id="L3"><a href="#L3">3</a></span><span class="com">-- Variable sorts: vty (value type variables X), cty (computation type variables X̲), vl (term variables x).
+</span><span class="ln" id="L4"><a href="#L4">4</a></span><span class="com">-- Case names are runtime constants (VName n), not variables.
+</span><span class="ln" id="L5"><a href="#L5">5</a></span>
+<span class="ln" id="L6"><a href="#L6">6</a></span><a id="nat" class="def" href="#nat">nat</a> : <span class="kw">Type</span>
+<span class="ln" id="L7"><a href="#L7">7</a></span>
+<span class="ln" id="L8"><a href="#L8">8</a></span><a id="vty" class="def" href="#vty">vty</a> : <span class="kw">Type</span>
+<span class="ln" id="L9"><a href="#L9">9</a></span><a id="cty" class="def" href="#cty">cty</a> : <span class="kw">Type</span>
+<span class="ln" id="L10"><a href="#L10">10</a></span><a id="vl" class="def" href="#vl">vl</a>  : <span class="kw">Type</span>
+<span class="ln" id="L11"><a href="#L11">11</a></span><a id="cm" class="def" href="#cm">cm</a>  : <span class="kw">Type</span>
+<span class="ln" id="L12"><a href="#L12">12</a></span>
+<span class="ln" id="L13"><a href="#L13">13</a></span><span class="com">-- value types
+</span><span class="ln" id="L14"><a href="#L14">14</a></span><a id="TBool" class="def" href="#TBool">TBool</a> : <a class="ref" href="FP.sig.html#vty">vty</a>
+<span class="ln" id="L15"><a href="#L15">15</a></span><a id="TProd" class="def" href="#TProd">TProd</a> : <a class="ref" href="FP.sig.html#vty">vty</a> -&gt; <a class="ref" href="FP.sig.html#vty">vty</a> -&gt; <a class="ref" href="FP.sig.html#vty">vty</a>
+<span class="ln" id="L16"><a href="#L16">16</a></span><a id="TU" class="def" href="#TU">TU</a>    : <a class="ref" href="FP.sig.html#cty">cty</a> -&gt; <a class="ref" href="FP.sig.html#vty">vty</a>
+<span class="ln" id="L17"><a href="#L17">17</a></span><a id="TCase" class="def" href="#TCase">TCase</a> : <a class="ref" href="FP.sig.html#vty">vty</a> -&gt; <a class="ref" href="FP.sig.html#vty">vty</a>
+<span class="ln" id="L18"><a href="#L18">18</a></span><a id="TOSum" class="def" href="#TOSum">TOSum</a> : <a class="ref" href="FP.sig.html#vty">vty</a>
+<span class="ln" id="L19"><a href="#L19">19</a></span><a id="TEx" class="def" href="#TEx">TEx</a>   : (<span class="kw">bind</span> <a class="ref" href="FP.sig.html#vty">vty</a> <span class="kw">in</span> <a class="ref" href="FP.sig.html#vty">vty</a>) -&gt; <a class="ref" href="FP.sig.html#vty">vty</a>
+<span class="ln" id="L20"><a href="#L20">20</a></span>
+<span class="ln" id="L21"><a href="#L21">21</a></span><span class="com">-- computation types
+</span><span class="ln" id="L22"><a href="#L22">22</a></span><a id="TObs" class="def" href="#TObs">TObs</a>  : <a class="ref" href="FP.sig.html#cty">cty</a>
+<span class="ln" id="L23"><a href="#L23">23</a></span><a id="TArr" class="def" href="#TArr">TArr</a>  : <a class="ref" href="FP.sig.html#vty">vty</a> -&gt; <a class="ref" href="FP.sig.html#cty">cty</a> -&gt; <a class="ref" href="FP.sig.html#cty">cty</a>
+<span class="ln" id="L24"><a href="#L24">24</a></span><a id="TAllV" class="def" href="#TAllV">TAllV</a> : (<span class="kw">bind</span> <a class="ref" href="FP.sig.html#vty">vty</a> <span class="kw">in</span> <a class="ref" href="FP.sig.html#cty">cty</a>) -&gt; <a class="ref" href="FP.sig.html#cty">cty</a>
+<span class="ln" id="L25"><a href="#L25">25</a></span><a id="TAllC" class="def" href="#TAllC">TAllC</a> : (<span class="kw">bind</span> <a class="ref" href="FP.sig.html#cty">cty</a> <span class="kw">in</span> <a class="ref" href="FP.sig.html#cty">cty</a>) -&gt; <a class="ref" href="FP.sig.html#cty">cty</a>
+<span class="ln" id="L26"><a href="#L26">26</a></span>
+<span class="ln" id="L27"><a href="#L27">27</a></span><span class="com">-- values
+</span><span class="ln" id="L28"><a href="#L28">28</a></span><a id="VTru" class="def" href="#VTru">VTru</a>   : <a class="ref" href="FP.sig.html#vl">vl</a>
+<span class="ln" id="L29"><a href="#L29">29</a></span><a id="VFls" class="def" href="#VFls">VFls</a>   : <a class="ref" href="FP.sig.html#vl">vl</a>
+<span class="ln" id="L30"><a href="#L30">30</a></span><a id="VPair" class="def" href="#VPair">VPair</a>  : <a class="ref" href="FP.sig.html#vl">vl</a> -&gt; <a class="ref" href="FP.sig.html#vl">vl</a> -&gt; <a class="ref" href="FP.sig.html#vl">vl</a>
+<span class="ln" id="L31"><a href="#L31">31</a></span><a id="VThunk" class="def" href="#VThunk">VThunk</a> : <a class="ref" href="FP.sig.html#cm">cm</a> -&gt; <a class="ref" href="FP.sig.html#vl">vl</a>
+<span class="ln" id="L32"><a href="#L32">32</a></span><a id="VInj" class="def" href="#VInj">VInj</a>   : <a class="ref" href="FP.sig.html#vl">vl</a> -&gt; <a class="ref" href="FP.sig.html#vl">vl</a> -&gt; <a class="ref" href="FP.sig.html#vl">vl</a>
+<span class="ln" id="L33"><a href="#L33">33</a></span><a id="VName" class="def" href="#VName">VName</a>  : <a class="ref" href="FP.sig.html#nat">nat</a> -&gt; <a class="ref" href="FP.sig.html#vl">vl</a>
+<span class="ln" id="L34"><a href="#L34">34</a></span><span class="com">-- pack⟨A&#x27;, V⟩ at ∃X. A: the ∃ body A, the witness A&#x27;, the contents V
+</span><span class="ln" id="L35"><a href="#L35">35</a></span><a id="VPack" class="def" href="#VPack">VPack</a>  : (<span class="kw">bind</span> <a class="ref" href="FP.sig.html#vty">vty</a> <span class="kw">in</span> <a class="ref" href="FP.sig.html#vty">vty</a>) -&gt; <a class="ref" href="FP.sig.html#vty">vty</a> -&gt; <a class="ref" href="FP.sig.html#vl">vl</a> -&gt; <a class="ref" href="FP.sig.html#vl">vl</a>
+<span class="ln" id="L36"><a href="#L36">36</a></span>
+<span class="ln" id="L37"><a href="#L37">37</a></span><span class="com">-- computations
+</span><span class="ln" id="L38"><a href="#L38">38</a></span><a id="Force" class="def" href="#Force">Force</a>   : <a class="ref" href="FP.sig.html#vl">vl</a> -&gt; <a class="ref" href="FP.sig.html#cm">cm</a>
+<span class="ln" id="L39"><a href="#L39">39</a></span><a id="Lam" class="def" href="#Lam">Lam</a>     : <a class="ref" href="FP.sig.html#vty">vty</a> -&gt; (<span class="kw">bind</span> <a class="ref" href="FP.sig.html#vl">vl</a> <span class="kw">in</span> <a class="ref" href="FP.sig.html#cm">cm</a>) -&gt; <a class="ref" href="FP.sig.html#cm">cm</a>
+<span class="ln" id="L40"><a href="#L40">40</a></span><a id="App" class="def" href="#App">App</a>     : <a class="ref" href="FP.sig.html#cm">cm</a> -&gt; <a class="ref" href="FP.sig.html#vl">vl</a> -&gt; <a class="ref" href="FP.sig.html#cm">cm</a>
+<span class="ln" id="L41"><a href="#L41">41</a></span><a id="TLamV" class="def" href="#TLamV">TLamV</a>   : (<span class="kw">bind</span> <a class="ref" href="FP.sig.html#vty">vty</a> <span class="kw">in</span> <a class="ref" href="FP.sig.html#cm">cm</a>) -&gt; <a class="ref" href="FP.sig.html#cm">cm</a>
+<span class="ln" id="L42"><a href="#L42">42</a></span><a id="TAppV" class="def" href="#TAppV">TAppV</a>   : <a class="ref" href="FP.sig.html#cm">cm</a> -&gt; <a class="ref" href="FP.sig.html#vty">vty</a> -&gt; <a class="ref" href="FP.sig.html#cm">cm</a>
+<span class="ln" id="L43"><a href="#L43">43</a></span><a id="TLamC" class="def" href="#TLamC">TLamC</a>   : (<span class="kw">bind</span> <a class="ref" href="FP.sig.html#cty">cty</a> <span class="kw">in</span> <a class="ref" href="FP.sig.html#cm">cm</a>) -&gt; <a class="ref" href="FP.sig.html#cm">cm</a>
+<span class="ln" id="L44"><a href="#L44">44</a></span><a id="TAppC" class="def" href="#TAppC">TAppC</a>   : <a class="ref" href="FP.sig.html#cm">cm</a> -&gt; <a class="ref" href="FP.sig.html#cty">cty</a> -&gt; <a class="ref" href="FP.sig.html#cm">cm</a>
+<span class="ln" id="L45"><a href="#L45">45</a></span><a id="RecB" class="def" href="#RecB">RecB</a>    : <a class="ref" href="FP.sig.html#vl">vl</a> -&gt; <a class="ref" href="FP.sig.html#cm">cm</a> -&gt; <a class="ref" href="FP.sig.html#cm">cm</a> -&gt; <a class="ref" href="FP.sig.html#cm">cm</a>
+<span class="ln" id="L46"><a href="#L46">46</a></span><a id="RecProd" class="def" href="#RecProd">RecProd</a> : <a class="ref" href="FP.sig.html#vl">vl</a> -&gt; (<span class="kw">bind</span> <a class="ref" href="FP.sig.html#vl">vl</a>,<a class="ref" href="FP.sig.html#vl">vl</a> <span class="kw">in</span> <a class="ref" href="FP.sig.html#cm">cm</a>) -&gt; <a class="ref" href="FP.sig.html#cm">cm</a>
+<span class="ln" id="L47"><a href="#L47">47</a></span><a id="Halt" class="def" href="#Halt">Halt</a>    : <a class="ref" href="FP.sig.html#vl">vl</a> -&gt; <a class="ref" href="FP.sig.html#cm">cm</a>
+<span class="ln" id="L48"><a href="#L48">48</a></span><a id="Err" class="def" href="#Err">Err</a>     : <a class="ref" href="FP.sig.html#cm">cm</a>
+<span class="ln" id="L49"><a href="#L49">49</a></span><a id="Fix" class="def" href="#Fix">Fix</a>     : <a class="ref" href="FP.sig.html#cty">cty</a> -&gt; (<span class="kw">bind</span> <a class="ref" href="FP.sig.html#vl">vl</a> <span class="kw">in</span> <a class="ref" href="FP.sig.html#cm">cm</a>) -&gt; <a class="ref" href="FP.sig.html#cm">cm</a>
+<span class="ln" id="L50"><a href="#L50">50</a></span><a id="New" class="def" href="#New">New</a>     : <a class="ref" href="FP.sig.html#vty">vty</a> -&gt; (<span class="kw">bind</span> <a class="ref" href="FP.sig.html#vl">vl</a> <span class="kw">in</span> <a class="ref" href="FP.sig.html#cm">cm</a>) -&gt; <a class="ref" href="FP.sig.html#cm">cm</a>
+<span class="ln" id="L51"><a href="#L51">51</a></span><a id="RecOSum" class="def" href="#RecOSum">RecOSum</a> : <a class="ref" href="FP.sig.html#vl">vl</a> -&gt; <a class="ref" href="FP.sig.html#vl">vl</a> -&gt; (<span class="kw">bind</span> <a class="ref" href="FP.sig.html#vl">vl</a> <span class="kw">in</span> <a class="ref" href="FP.sig.html#cm">cm</a>) -&gt; <a class="ref" href="FP.sig.html#cm">cm</a> -&gt; <a class="ref" href="FP.sig.html#cm">cm</a>
+<span class="ln" id="L52"><a href="#L52">52</a></span><span class="com">-- unpack V as ⟨X, x⟩ in M, annotated with the ∃ body A of V : ∃X. A and the result type B̲ (X ∉ B̲)
+</span><span class="ln" id="L53"><a href="#L53">53</a></span><a id="Unpack" class="def" href="#Unpack">Unpack</a>  : (<span class="kw">bind</span> <a class="ref" href="FP.sig.html#vty">vty</a> <span class="kw">in</span> <a class="ref" href="FP.sig.html#vty">vty</a>) -&gt; <a class="ref" href="FP.sig.html#cty">cty</a> -&gt; <a class="ref" href="FP.sig.html#vl">vl</a> -&gt; (<span class="kw">bind</span> <a class="ref" href="FP.sig.html#vty">vty</a>,<a class="ref" href="FP.sig.html#vl">vl</a> <span class="kw">in</span> <a class="ref" href="FP.sig.html#cm">cm</a>) -&gt; <a class="ref" href="FP.sig.html#cm">cm</a>
+<span class="ln" id="L54"><a href="#L54">54</a></span>
+<span class="ln" id="L55"><a href="#L55">55</a></span><span class="com">-- ---------- The parametricity logic for L ----------
+</span><span class="ln" id="L56"><a href="#L56">56</a></span><span class="com">-- Variable sorts added: ltm (logical variables). Computations enter the logic as thunks.
+</span><span class="ln" id="L57"><a href="#L57">57</a></span>
+<span class="ln" id="L58"><a href="#L58">58</a></span><a id="lty" class="def" href="#lty">lty</a> : <span class="kw">Type</span>
+<span class="ln" id="L59"><a href="#L59">59</a></span><a id="ltm" class="def" href="#ltm">ltm</a> : <span class="kw">Type</span>
+<span class="ln" id="L60"><a href="#L60">60</a></span>
+<span class="ln" id="L61"><a href="#L61">61</a></span><span class="com">-- logical types:  τ ::= Prop | A → τ | τ → τ
+</span><span class="ln" id="L62"><a href="#L62">62</a></span><a id="LProp" class="def" href="#LProp">LProp</a> : <a class="ref" href="FP.sig.html#lty">lty</a>
+<span class="ln" id="L63"><a href="#L63">63</a></span><a id="LArrV" class="def" href="#LArrV">LArrV</a> : <a class="ref" href="FP.sig.html#vty">vty</a> -&gt; <a class="ref" href="FP.sig.html#lty">lty</a> -&gt; <a class="ref" href="FP.sig.html#lty">lty</a>
+<span class="ln" id="L64"><a href="#L64">64</a></span><a id="LArrL" class="def" href="#LArrL">LArrL</a> : <a class="ref" href="FP.sig.html#lty">lty</a> -&gt; <a class="ref" href="FP.sig.html#lty">lty</a> -&gt; <a class="ref" href="FP.sig.html#lty">lty</a>
+<span class="ln" id="L65"><a href="#L65">65</a></span>
+<span class="ln" id="L66"><a href="#L66">66</a></span><span class="com">-- logical terms; propositions are logical terms of type Prop
+</span><span class="ln" id="L67"><a href="#L67">67</a></span><a id="LLamV" class="def" href="#LLamV">LLamV</a>  : <a class="ref" href="FP.sig.html#vty">vty</a> -&gt; (<span class="kw">bind</span> <a class="ref" href="FP.sig.html#vl">vl</a> <span class="kw">in</span> <a class="ref" href="FP.sig.html#ltm">ltm</a>) -&gt; <a class="ref" href="FP.sig.html#ltm">ltm</a>
+<span class="ln" id="L68"><a href="#L68">68</a></span><a id="LAppV" class="def" href="#LAppV">LAppV</a>  : <a class="ref" href="FP.sig.html#ltm">ltm</a> -&gt; <a class="ref" href="FP.sig.html#vl">vl</a> -&gt; <a class="ref" href="FP.sig.html#ltm">ltm</a>
+<span class="ln" id="L69"><a href="#L69">69</a></span><a id="LLamL" class="def" href="#LLamL">LLamL</a>  : <a class="ref" href="FP.sig.html#lty">lty</a> -&gt; (<span class="kw">bind</span> <a class="ref" href="FP.sig.html#ltm">ltm</a> <span class="kw">in</span> <a class="ref" href="FP.sig.html#ltm">ltm</a>) -&gt; <a class="ref" href="FP.sig.html#ltm">ltm</a>
+<span class="ln" id="L70"><a href="#L70">70</a></span><a id="LAppL" class="def" href="#LAppL">LAppL</a>  : <a class="ref" href="FP.sig.html#ltm">ltm</a> -&gt; <a class="ref" href="FP.sig.html#ltm">ltm</a> -&gt; <a class="ref" href="FP.sig.html#ltm">ltm</a>
+<span class="ln" id="L71"><a href="#L71">71</a></span><a id="PEq" class="def" href="#PEq">PEq</a>    : <a class="ref" href="FP.sig.html#vty">vty</a> -&gt; <a class="ref" href="FP.sig.html#vl">vl</a> -&gt; <a class="ref" href="FP.sig.html#vl">vl</a> -&gt; <a class="ref" href="FP.sig.html#ltm">ltm</a>
+<span class="ln" id="L72"><a href="#L72">72</a></span><a id="PImp" class="def" href="#PImp">PImp</a>   : <a class="ref" href="FP.sig.html#ltm">ltm</a> -&gt; <a class="ref" href="FP.sig.html#ltm">ltm</a> -&gt; <a class="ref" href="FP.sig.html#ltm">ltm</a>
+<span class="ln" id="L73"><a href="#L73">73</a></span><a id="PAllV" class="def" href="#PAllV">PAllV</a>  : <a class="ref" href="FP.sig.html#vty">vty</a> -&gt; (<span class="kw">bind</span> <a class="ref" href="FP.sig.html#vl">vl</a> <span class="kw">in</span> <a class="ref" href="FP.sig.html#ltm">ltm</a>) -&gt; <a class="ref" href="FP.sig.html#ltm">ltm</a>
+<span class="ln" id="L74"><a href="#L74">74</a></span><a id="PAllL" class="def" href="#PAllL">PAllL</a>  : <a class="ref" href="FP.sig.html#lty">lty</a> -&gt; (<span class="kw">bind</span> <a class="ref" href="FP.sig.html#ltm">ltm</a> <span class="kw">in</span> <a class="ref" href="FP.sig.html#ltm">ltm</a>) -&gt; <a class="ref" href="FP.sig.html#ltm">ltm</a>
+<span class="ln" id="L75"><a href="#L75">75</a></span><a id="PAllTV" class="def" href="#PAllTV">PAllTV</a> : (<span class="kw">bind</span> <a class="ref" href="FP.sig.html#vty">vty</a> <span class="kw">in</span> <a class="ref" href="FP.sig.html#ltm">ltm</a>) -&gt; <a class="ref" href="FP.sig.html#ltm">ltm</a>
+<span class="ln" id="L76"><a href="#L76">76</a></span><a id="PAllTC" class="def" href="#PAllTC">PAllTC</a> : (<span class="kw">bind</span> <a class="ref" href="FP.sig.html#cty">cty</a> <span class="kw">in</span> <a class="ref" href="FP.sig.html#ltm">ltm</a>) -&gt; <a class="ref" href="FP.sig.html#ltm">ltm</a>
+<span class="ln" id="L77"><a href="#L77">77</a></span><span class="com">-- admissibility of a computation relation R : CRel(B̲, B̲&#x27;), a primitive predicate:
+</span><span class="ln" id="L78"><a href="#L78">78</a></span><span class="com">-- type formers preserve it, and it licenses fixpoint induction
+</span><span class="ln" id="L79"><a href="#L79">79</a></span><a id="PAdm" class="def" href="#PAdm">PAdm</a>   : <a class="ref" href="FP.sig.html#cty">cty</a> -&gt; <a class="ref" href="FP.sig.html#cty">cty</a> -&gt; <a class="ref" href="FP.sig.html#ltm">ltm</a> -&gt; <a class="ref" href="FP.sig.html#ltm">ltm</a>
+</pre></main></body></html>

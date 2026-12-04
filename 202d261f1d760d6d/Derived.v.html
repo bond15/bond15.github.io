@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Derived.v · Fresh Parametricity</title><link rel="stylesheet" href="style.css"></head>
+<body><nav><a href="index.html">Home</a><a href="modules.html">Modules</a></nav>
+<main><h1>src/Derived.v</h1><pre class="src"><span class="ln" id="L1"><a href="#L1">1</a></span><span class="com">(*</span><span class="com"> The derived returner type and its terms.
+</span><span class="ln" id="L2"><a href="#L2">2</a></span><span class="com">     F A := ∀X̲. U(A → X̲) → X̲
+</span><span class="ln" id="L3"><a href="#L3">3</a></span><span class="com">     ret V := ΛX̲. λk. (force k) V
+</span><span class="ln" id="L4"><a href="#L4">4</a></span><span class="com">     x ← M; N := M[B̲] (thunk (λx:A. N)) *)</span>
+<span class="ln" id="L5"><a href="#L5">5</a></span>
+<span class="ln" id="L6"><a href="#L6">6</a></span><span class="kw">From</span> Stdlib <span class="kw">Require</span> <span class="kw">Import</span> List.
+<span class="ln" id="L7"><a href="#L7">7</a></span><span class="kw">Require</span> <span class="kw">Import</span> Revive.gen.unscoped.
+<span class="ln" id="L8"><a href="#L8">8</a></span><span class="kw">From</span> Revive.FreshParam <span class="kw">Require</span> <span class="kw">Export</span> Typing.
+<span class="ln" id="L9"><a href="#L9">9</a></span><span class="kw">Import</span> ListNotations.
+<span class="ln" id="L10"><a href="#L10">10</a></span>
+<span class="ln" id="L11"><a href="#L11">11</a></span><span class="kw">Definition</span> <a id="FTy" class="def" href="#FTy">FTy</a> (A : <a class="ref" href="FP.sig.html#vty">vty</a>) : <a class="ref" href="FP.sig.html#cty">cty</a> :=
+<span class="ln" id="L12"><a href="#L12">12</a></span>  <a class="ref" href="FP.sig.html#TAllC">TAllC</a> (<a class="ref" href="FP.sig.html#TArr">TArr</a> (<a class="ref" href="FP.sig.html#TU">TU</a> (<a class="ref" href="FP.sig.html#TArr">TArr</a> (ren_vty id shift A) (var_cty 0))) (var_cty 0)).
+<span class="ln" id="L13"><a href="#L13">13</a></span>
+<span class="ln" id="L14"><a href="#L14">14</a></span><span class="kw">Definition</span> <a id="ret" class="def" href="#ret">ret</a> (A : <a class="ref" href="FP.sig.html#vty">vty</a>) (V : <a class="ref" href="FP.sig.html#vl">vl</a>) : <a class="ref" href="FP.sig.html#cm">cm</a> :=
+<span class="ln" id="L15"><a href="#L15">15</a></span>  <a class="ref" href="FP.sig.html#TLamC">TLamC</a> (<a class="ref" href="FP.sig.html#Lam">Lam</a> (<a class="ref" href="FP.sig.html#TU">TU</a> (<a class="ref" href="FP.sig.html#TArr">TArr</a> (ren_vty id shift A) (var_cty 0)))
+<span class="ln" id="L16"><a href="#L16">16</a></span>             (<a class="ref" href="FP.sig.html#App">App</a> (<a class="ref" href="FP.sig.html#Force">Force</a> (var_vl 0)) (ren_vl id shift shift V))).
+<span class="ln" id="L17"><a href="#L17">17</a></span>
+<span class="ln" id="L18"><a href="#L18">18</a></span><span class="kw">Definition</span> <a id="bind" class="def" href="#bind">bind</a> (A : <a class="ref" href="FP.sig.html#vty">vty</a>) (B : <a class="ref" href="FP.sig.html#cty">cty</a>) (M N : <a class="ref" href="FP.sig.html#cm">cm</a>) : <a class="ref" href="FP.sig.html#cm">cm</a> := <a class="ref" href="FP.sig.html#App">App</a> (<a class="ref" href="FP.sig.html#TAppC">TAppC</a> M B) (<a class="ref" href="FP.sig.html#VThunk">VThunk</a> (<a class="ref" href="FP.sig.html#Lam">Lam</a> A N)).
+<span class="ln" id="L19"><a href="#L19">19</a></span>
+<span class="ln" id="L20"><a href="#L20">20</a></span><span class="kw">Lemma</span> <a id="okV_k" class="def" href="#okV_k">okV_k</a> ℓ A : <a class="ref" href="Typing.v.html#okV">okV</a> ℓ A -&gt; <a class="ref" href="Typing.v.html#okV">okV</a> ℓ (<a class="ref" href="FP.sig.html#TU">TU</a> (<a class="ref" href="FP.sig.html#TArr">TArr</a> (ren_vty id shift A) (var_cty 0))).
+<span class="ln" id="L21"><a href="#L21">21</a></span><span class="kw">Proof</span>. <span class="tac">destruct</span> ℓ; <span class="tac">cbn</span>; [<span class="tac">rewrite</span> (proj1 pl_ren); <span class="tac">intros</span> -&gt;|]; <span class="tac">auto</span>. <span class="kw">Qed</span>.
+<span class="ln" id="L22"><a href="#L22">22</a></span>
+<span class="ln" id="L23"><a href="#L23">23</a></span><span class="kw">Lemma</span> <a id="ren_ok_shiftC_cons" class="def" href="#ren_ok_shiftC_cons">ren_ok_shiftC_cons</a> Γ K : <a class="ref" href="Typing.v.html#ren_ok">ren_ok</a> id shift shift Γ (K :: shiftC Γ).
+<span class="ln" id="L24"><a href="#L24">24</a></span><span class="kw">Proof</span>. <span class="tac">intros</span> x. <span class="tac">cbn</span>. <span class="tac">unfold</span> shiftC. <span class="tac">rewrite</span> nth_error_map. <span class="tac">reflexivity</span>. <span class="kw">Qed</span>.
+<span class="ln" id="L25"><a href="#L25">25</a></span>
+<span class="ln" id="L26"><a href="#L26">26</a></span><span class="com">(*</span><span class="com"> F A instantiated at B̲ *)</span>
+<span class="ln" id="L27"><a href="#L27">27</a></span><span class="kw">Lemma</span> <a id="FTy_inst" class="def" href="#FTy_inst">FTy_inst</a> A B : cinst (<a class="ref" href="FP.sig.html#TArr">TArr</a> (<a class="ref" href="FP.sig.html#TU">TU</a> (<a class="ref" href="FP.sig.html#TArr">TArr</a> (ren_vty id shift A) (var_cty 0))) (var_cty 0)) B
+<span class="ln" id="L28"><a href="#L28">28</a></span>                     = <a class="ref" href="FP.sig.html#TArr">TArr</a> (<a class="ref" href="FP.sig.html#TU">TU</a> (<a class="ref" href="FP.sig.html#TArr">TArr</a> A B)) B.
+<span class="ln" id="L29"><a href="#L29">29</a></span><span class="kw">Proof</span>.
+<span class="ln" id="L30"><a href="#L30">30</a></span>  <span class="tac">cbn</span>. <span class="tac">f_equal</span>. <span class="tac">f_equal</span>. <span class="tac">f_equal</span>. <span class="tac">rewrite</span> renSubst_vty. <span class="tac">apply</span> idSubst_vty; <span class="tac">reflexivity</span>.
+<span class="ln" id="L31"><a href="#L31">31</a></span><span class="kw">Qed</span>.
+<span class="ln" id="L32"><a href="#L32">32</a></span>
+<span class="ln" id="L33"><a href="#L33">33</a></span><span class="kw">Lemma</span> <a id="T_Ret" class="def" href="#T_Ret">T_Ret</a> ℓ Σ Γ A V :
+<span class="ln" id="L34"><a href="#L34">34</a></span>  <a class="ref" href="Typing.v.html#okV">okV</a> ℓ A -&gt; ℓ ∣ Σ ∣ Γ ⊢v V : A -&gt; ℓ ∣ Σ ∣ Γ ⊢c <a class="ref" href="Derived.v.html#ret">ret</a> A V : <a class="ref" href="Derived.v.html#FTy">FTy</a> A.
+<span class="ln" id="L35"><a href="#L35">35</a></span><span class="kw">Proof</span>.
+<span class="ln" id="L36"><a href="#L36">36</a></span>  <span class="tac">intros</span> HA HV. <span class="tac">constructor</span>. <span class="tac">constructor</span>; [<span class="tac">apply</span> <a class="ref" href="Derived.v.html#okV_k">okV_k</a>, HA |].
+<span class="ln" id="L37"><a href="#L37">37</a></span>  <span class="tac">econstructor</span>.
+<span class="ln" id="L38"><a href="#L38">38</a></span>  - <span class="tac">constructor</span>. <span class="tac">constructor</span>. <span class="tac">reflexivity</span>.
+<span class="ln" id="L39"><a href="#L39">39</a></span>  - <span class="tac">exact</span> (proj1 (<a class="ref" href="Typing.v.html#typed_ren">typed_ren</a> ℓ) _ _ _ _ HV _ _ _ _ (<a class="ref" href="Derived.v.html#ren_ok_shiftC_cons">ren_ok_shiftC_cons</a> Γ _)).
+<span class="ln" id="L40"><a href="#L40">40</a></span><span class="kw">Qed</span>.
+<span class="ln" id="L41"><a href="#L41">41</a></span>
+<span class="ln" id="L42"><a href="#L42">42</a></span><span class="kw">Lemma</span> <a id="T_Bind" class="def" href="#T_Bind">T_Bind</a> ℓ Σ Γ A B M N :
+<span class="ln" id="L43"><a href="#L43">43</a></span>  <a class="ref" href="Typing.v.html#okV">okV</a> ℓ A -&gt; <a class="ref" href="Typing.v.html#okC">okC</a> ℓ B -&gt; ℓ ∣ Σ ∣ Γ ⊢c M : <a class="ref" href="Derived.v.html#FTy">FTy</a> A -&gt; ℓ ∣ Σ ∣ A :: Γ ⊢c N : B -&gt;
+<span class="ln" id="L44"><a href="#L44">44</a></span>  ℓ ∣ Σ ∣ Γ ⊢c <a class="ref" href="Derived.v.html#bind">bind</a> A B M N : B.
+<span class="ln" id="L45"><a href="#L45">45</a></span><span class="kw">Proof</span>.
+<span class="ln" id="L46"><a href="#L46">46</a></span>  <span class="tac">intros</span> HA HB HM HN. <span class="tac">apply</span> (<a class="ref" href="Typing.v.html#T_App">T_App</a> _ _ _ _ _ (<a class="ref" href="FP.sig.html#TU">TU</a> (<a class="ref" href="FP.sig.html#TArr">TArr</a> A B))).
+<span class="ln" id="L47"><a href="#L47">47</a></span>  - <span class="tac">rewrite</span> &lt;- (<a class="ref" href="Derived.v.html#FTy_inst">FTy_inst</a> A B). <span class="tac">apply</span> <a class="ref" href="Typing.v.html#T_TAppC">T_TAppC</a>; <span class="tac">assumption</span>.
+<span class="ln" id="L48"><a href="#L48">48</a></span>  - <span class="tac">constructor</span>. <span class="tac">constructor</span>; <span class="tac">assumption</span>.
+<span class="ln" id="L49"><a href="#L49">49</a></span><span class="kw">Qed</span>.
+</pre></main></body></html>

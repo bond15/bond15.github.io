@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Typing.v · Fresh Parametricity</title><link rel="stylesheet" href="style.css"></head>
+<body><nav><a href="index.html">Home</a><a href="modules.html">Modules</a></nav>
+<main><h1>src/Typing.v</h1><pre class="src"><span class="ln" id="L1"><a href="#L1">1</a></span><span class="com">(*</span><span class="com"> Typing for L and L_OSum: one judgment indexed by the language.
+</span><span class="ln" id="L2"><a href="#L2">2</a></span><span class="com">     ℓ ∣ Σ ∣ Γ ⊢v V : A        ℓ ∣ Σ ∣ Γ ⊢c M : B̲
+</span><span class="ln" id="L3"><a href="#L3">3</a></span><span class="com">   Γ lists term-variable types, innermost first; type variables are implicit.
+</span><span class="ln" id="L4"><a href="#L4">4</a></span><span class="com">   Σ lists the types of allocated case names: name n has type Case (Σ n).
+</span><span class="ln" id="L5"><a href="#L5">5</a></span><span class="com">   The rules for Case, OSum and new, and case names, exist only at ℓ = L_OSum;
+</span><span class="ln" id="L6"><a href="#L6">6</a></span><span class="com">   at ℓ = L every type annotation must be a type of L. *)</span>
+<span class="ln" id="L7"><a href="#L7">7</a></span>
+<span class="ln" id="L8"><a href="#L8">8</a></span><span class="kw">From</span> Stdlib <span class="kw">Require</span> <span class="kw">Import</span> List.
+<span class="ln" id="L9"><a href="#L9">9</a></span><span class="kw">Require</span> <span class="kw">Import</span> Revive.gen.unscoped.
+<span class="ln" id="L10"><a href="#L10">10</a></span><span class="kw">From</span> Revive.FreshParam <span class="kw">Require</span> <span class="kw">Export</span> Syntax.
+<span class="ln" id="L11"><a href="#L11">11</a></span><span class="kw">Import</span> ListNotations.
+<span class="ln" id="L12"><a href="#L12">12</a></span>
+<span class="ln" id="L13"><a href="#L13">13</a></span><span class="kw">Inductive</span> <a id="lang" class="def" href="#lang">lang</a> := <a id="L" class="def" href="#L">L</a> | <a id="L_OSum" class="def" href="#L_OSum">L_OSum</a>.
+<span class="ln" id="L14"><a href="#L14">14</a></span>
+<span class="ln" id="L15"><a href="#L15">15</a></span><span class="kw">Definition</span> <a id="okV" class="def" href="#okV">okV</a> (ℓ : <a class="ref" href="Typing.v.html#lang">lang</a>) (A : <a class="ref" href="FP.sig.html#vty">vty</a>) : <span class="kw">Prop</span> := <span class="kw">match</span> ℓ <span class="kw">with</span> <a class="ref" href="Typing.v.html#L">L</a> =&gt; plV A = true | <a class="ref" href="Typing.v.html#L_OSum">L_OSum</a> =&gt; True <span class="kw">end</span>.
+<span class="ln" id="L16"><a href="#L16">16</a></span><span class="kw">Definition</span> <a id="okC" class="def" href="#okC">okC</a> (ℓ : <a class="ref" href="Typing.v.html#lang">lang</a>) (B : <a class="ref" href="FP.sig.html#cty">cty</a>) : <span class="kw">Prop</span> := <span class="kw">match</span> ℓ <span class="kw">with</span> <a class="ref" href="Typing.v.html#L">L</a> =&gt; plC B = true | <a class="ref" href="Typing.v.html#L_OSum">L_OSum</a> =&gt; True <span class="kw">end</span>.
+<span class="ln" id="L17"><a href="#L17">17</a></span>
+<span class="ln" id="L18"><a href="#L18">18</a></span><span class="kw">Reserved</span> <span class="kw">Notation</span> <span class="str">&quot;ℓ ∣ Σ ∣ Γ ⊢v V : A&quot;</span> (<span class="kw">at</span> <span class="kw">level</span> 70, Σ <span class="kw">at</span> next <span class="kw">level</span>, Γ <span class="kw">at</span> next <span class="kw">level</span>, V <span class="kw">at</span> next <span class="kw">level</span>).
+<span class="ln" id="L19"><a href="#L19">19</a></span><span class="kw">Reserved</span> <span class="kw">Notation</span> <span class="str">&quot;ℓ ∣ Σ ∣ Γ ⊢c M : B&quot;</span> (<span class="kw">at</span> <span class="kw">level</span> 70, Σ <span class="kw">at</span> next <span class="kw">level</span>, Γ <span class="kw">at</span> next <span class="kw">level</span>, M <span class="kw">at</span> next <span class="kw">level</span>).
+<span class="ln" id="L20"><a href="#L20">20</a></span>
+<span class="ln" id="L21"><a href="#L21">21</a></span><span class="kw">Inductive</span> <a id="vtyped" class="def" href="#vtyped">vtyped</a> (ℓ : <a class="ref" href="Typing.v.html#lang">lang</a>) : list <a class="ref" href="FP.sig.html#vty">vty</a> -&gt; list <a class="ref" href="FP.sig.html#vty">vty</a> -&gt; <a class="ref" href="FP.sig.html#vl">vl</a> -&gt; <a class="ref" href="FP.sig.html#vty">vty</a> -&gt; <span class="kw">Prop</span> :=
+<span class="ln" id="L22"><a href="#L22">22</a></span>| <a id="T_Var" class="def" href="#T_Var">T_Var</a> Σ Γ n A :
+<span class="ln" id="L23"><a href="#L23">23</a></span>    nth_error Γ n = Some A -&gt;
+<span class="ln" id="L24"><a href="#L24">24</a></span>    ℓ ∣ Σ ∣ Γ ⊢v var_vl n : A
+<span class="ln" id="L25"><a href="#L25">25</a></span>| <a id="T_True" class="def" href="#T_True">T_True</a> Σ Γ :  ℓ ∣ Σ ∣ Γ ⊢v <a class="ref" href="FP.sig.html#VTru">VTru</a> : <a class="ref" href="FP.sig.html#TBool">TBool</a>
+<span class="ln" id="L26"><a href="#L26">26</a></span>| <a id="T_False" class="def" href="#T_False">T_False</a> Σ Γ : ℓ ∣ Σ ∣ Γ ⊢v <a class="ref" href="FP.sig.html#VFls">VFls</a> : <a class="ref" href="FP.sig.html#TBool">TBool</a>
+<span class="ln" id="L27"><a href="#L27">27</a></span>| <a id="T_Pair" class="def" href="#T_Pair">T_Pair</a> Σ Γ V W A A&#x27; :
+<span class="ln" id="L28"><a href="#L28">28</a></span>    ℓ ∣ Σ ∣ Γ ⊢v V : A -&gt; ℓ ∣ Σ ∣ Γ ⊢v W : A&#x27; -&gt;
+<span class="ln" id="L29"><a href="#L29">29</a></span>    ℓ ∣ Σ ∣ Γ ⊢v <a class="ref" href="FP.sig.html#VPair">VPair</a> V W : <a class="ref" href="FP.sig.html#TProd">TProd</a> A A&#x27;
+<span class="ln" id="L30"><a href="#L30">30</a></span>| <a id="T_Thunk" class="def" href="#T_Thunk">T_Thunk</a> Σ Γ M B :
+<span class="ln" id="L31"><a href="#L31">31</a></span>    ℓ ∣ Σ ∣ Γ ⊢c M : B -&gt;
+<span class="ln" id="L32"><a href="#L32">32</a></span>    ℓ ∣ Σ ∣ Γ ⊢v <a class="ref" href="FP.sig.html#VThunk">VThunk</a> M : <a class="ref" href="FP.sig.html#TU">TU</a> B
+<span class="ln" id="L33"><a href="#L33">33</a></span>| <a id="T_Inj" class="def" href="#T_Inj">T_Inj</a> Σ Γ s V A :
+<span class="ln" id="L34"><a href="#L34">34</a></span>    ℓ = <a class="ref" href="Typing.v.html#L_OSum">L_OSum</a> -&gt; ℓ ∣ Σ ∣ Γ ⊢v s : <a class="ref" href="FP.sig.html#TCase">TCase</a> A -&gt; ℓ ∣ Σ ∣ Γ ⊢v V : A -&gt;
+<span class="ln" id="L35"><a href="#L35">35</a></span>    ℓ ∣ Σ ∣ Γ ⊢v <a class="ref" href="FP.sig.html#VInj">VInj</a> s V : <a class="ref" href="FP.sig.html#TOSum">TOSum</a>
+<span class="ln" id="L36"><a href="#L36">36</a></span>| <a id="T_Name" class="def" href="#T_Name">T_Name</a> Σ Γ n A :
+<span class="ln" id="L37"><a href="#L37">37</a></span>    ℓ = <a class="ref" href="Typing.v.html#L_OSum">L_OSum</a> -&gt; nth_error Σ n = Some A -&gt;
+<span class="ln" id="L38"><a href="#L38">38</a></span>    ℓ ∣ Σ ∣ Γ ⊢v <a class="ref" href="FP.sig.html#VName">VName</a> n : <a class="ref" href="FP.sig.html#TCase">TCase</a> A
+<span class="ln" id="L39"><a href="#L39">39</a></span>| <a id="T_Pack" class="def" href="#T_Pack">T_Pack</a> Σ Γ A A&#x27; V :
+<span class="ln" id="L40"><a href="#L40">40</a></span>    <a class="ref" href="Typing.v.html#okV">okV</a> ℓ A&#x27; -&gt; ℓ ∣ Σ ∣ Γ ⊢v V : einst A A&#x27; -&gt;
+<span class="ln" id="L41"><a href="#L41">41</a></span>    ℓ ∣ Σ ∣ Γ ⊢v <a class="ref" href="FP.sig.html#VPack">VPack</a> A A&#x27; V : <a class="ref" href="FP.sig.html#TEx">TEx</a> A
+<span class="ln" id="L42"><a href="#L42">42</a></span><span class="kw">with</span> <a id="ctyped" class="def" href="#ctyped">ctyped</a> (ℓ : <a class="ref" href="Typing.v.html#lang">lang</a>) : list <a class="ref" href="FP.sig.html#vty">vty</a> -&gt; list <a class="ref" href="FP.sig.html#vty">vty</a> -&gt; <a class="ref" href="FP.sig.html#cm">cm</a> -&gt; <a class="ref" href="FP.sig.html#cty">cty</a> -&gt; <span class="kw">Prop</span> :=
+<span class="ln" id="L43"><a href="#L43">43</a></span>| <a id="T_Force" class="def" href="#T_Force">T_Force</a> Σ Γ V B :
+<span class="ln" id="L44"><a href="#L44">44</a></span>    ℓ ∣ Σ ∣ Γ ⊢v V : <a class="ref" href="FP.sig.html#TU">TU</a> B -&gt;
+<span class="ln" id="L45"><a href="#L45">45</a></span>    ℓ ∣ Σ ∣ Γ ⊢c <a class="ref" href="FP.sig.html#Force">Force</a> V : B
+<span class="ln" id="L46"><a href="#L46">46</a></span>| <a id="T_Lam" class="def" href="#T_Lam">T_Lam</a> Σ Γ A M B :
+<span class="ln" id="L47"><a href="#L47">47</a></span>    <a class="ref" href="Typing.v.html#okV">okV</a> ℓ A -&gt; ℓ ∣ Σ ∣ A :: Γ ⊢c M : B -&gt;
+<span class="ln" id="L48"><a href="#L48">48</a></span>    ℓ ∣ Σ ∣ Γ ⊢c <a class="ref" href="FP.sig.html#Lam">Lam</a> A M : <a class="ref" href="FP.sig.html#TArr">TArr</a> A B
+<span class="ln" id="L49"><a href="#L49">49</a></span>| <a id="T_App" class="def" href="#T_App">T_App</a> Σ Γ M V A B :
+<span class="ln" id="L50"><a href="#L50">50</a></span>    ℓ ∣ Σ ∣ Γ ⊢c M : <a class="ref" href="FP.sig.html#TArr">TArr</a> A B -&gt; ℓ ∣ Σ ∣ Γ ⊢v V : A -&gt;
+<span class="ln" id="L51"><a href="#L51">51</a></span>    ℓ ∣ Σ ∣ Γ ⊢c <a class="ref" href="FP.sig.html#App">App</a> M V : B
+<span class="ln" id="L52"><a href="#L52">52</a></span>| <a id="T_TLamV" class="def" href="#T_TLamV">T_TLamV</a> Σ Γ M B :
+<span class="ln" id="L53"><a href="#L53">53</a></span>    ℓ ∣ shiftV Σ ∣ shiftV Γ ⊢c M : B -&gt;
+<span class="ln" id="L54"><a href="#L54">54</a></span>    ℓ ∣ Σ ∣ Γ ⊢c <a class="ref" href="FP.sig.html#TLamV">TLamV</a> M : <a class="ref" href="FP.sig.html#TAllV">TAllV</a> B
+<span class="ln" id="L55"><a href="#L55">55</a></span>| <a id="T_TAppV" class="def" href="#T_TAppV">T_TAppV</a> Σ Γ M B A :
+<span class="ln" id="L56"><a href="#L56">56</a></span>    <a class="ref" href="Typing.v.html#okV">okV</a> ℓ A -&gt; ℓ ∣ Σ ∣ Γ ⊢c M : <a class="ref" href="FP.sig.html#TAllV">TAllV</a> B -&gt;
+<span class="ln" id="L57"><a href="#L57">57</a></span>    ℓ ∣ Σ ∣ Γ ⊢c <a class="ref" href="FP.sig.html#TAppV">TAppV</a> M A : vinst B A
+<span class="ln" id="L58"><a href="#L58">58</a></span>| <a id="T_TLamC" class="def" href="#T_TLamC">T_TLamC</a> Σ Γ M B :
+<span class="ln" id="L59"><a href="#L59">59</a></span>    ℓ ∣ shiftC Σ ∣ shiftC Γ ⊢c M : B -&gt;
+<span class="ln" id="L60"><a href="#L60">60</a></span>    ℓ ∣ Σ ∣ Γ ⊢c <a class="ref" href="FP.sig.html#TLamC">TLamC</a> M : <a class="ref" href="FP.sig.html#TAllC">TAllC</a> B
+<span class="ln" id="L61"><a href="#L61">61</a></span>| <a id="T_TAppC" class="def" href="#T_TAppC">T_TAppC</a> Σ Γ M B B&#x27; :
+<span class="ln" id="L62"><a href="#L62">62</a></span>    <a class="ref" href="Typing.v.html#okC">okC</a> ℓ B&#x27; -&gt; ℓ ∣ Σ ∣ Γ ⊢c M : <a class="ref" href="FP.sig.html#TAllC">TAllC</a> B -&gt;
+<span class="ln" id="L63"><a href="#L63">63</a></span>    ℓ ∣ Σ ∣ Γ ⊢c <a class="ref" href="FP.sig.html#TAppC">TAppC</a> M B&#x27; : cinst B B&#x27;
+<span class="ln" id="L64"><a href="#L64">64</a></span>| <a id="T_RecB" class="def" href="#T_RecB">T_RecB</a> Σ Γ V M N B :
+<span class="ln" id="L65"><a href="#L65">65</a></span>    ℓ ∣ Σ ∣ Γ ⊢v V : <a class="ref" href="FP.sig.html#TBool">TBool</a> -&gt; ℓ ∣ Σ ∣ Γ ⊢c M : B -&gt; ℓ ∣ Σ ∣ Γ ⊢c N : B -&gt;
+<span class="ln" id="L66"><a href="#L66">66</a></span>    ℓ ∣ Σ ∣ Γ ⊢c <a class="ref" href="FP.sig.html#RecB">RecB</a> V M N : B
+<span class="ln" id="L67"><a href="#L67">67</a></span>| <a id="T_RecProd" class="def" href="#T_RecProd">T_RecProd</a> Σ Γ V M A A&#x27; B :
+<span class="ln" id="L68"><a href="#L68">68</a></span>    ℓ ∣ Σ ∣ Γ ⊢v V : <a class="ref" href="FP.sig.html#TProd">TProd</a> A A&#x27; -&gt; ℓ ∣ Σ ∣ A&#x27; :: A :: Γ ⊢c M : B -&gt;
+<span class="ln" id="L69"><a href="#L69">69</a></span>    ℓ ∣ Σ ∣ Γ ⊢c <a class="ref" href="FP.sig.html#RecProd">RecProd</a> V M : B
+<span class="ln" id="L70"><a href="#L70">70</a></span>| <a id="T_Halt" class="def" href="#T_Halt">T_Halt</a> Σ Γ V :
+<span class="ln" id="L71"><a href="#L71">71</a></span>    ℓ ∣ Σ ∣ Γ ⊢v V : <a class="ref" href="FP.sig.html#TBool">TBool</a> -&gt;
+<span class="ln" id="L72"><a href="#L72">72</a></span>    ℓ ∣ Σ ∣ Γ ⊢c <a class="ref" href="FP.sig.html#Halt">Halt</a> V : <a class="ref" href="FP.sig.html#TObs">TObs</a>
+<span class="ln" id="L73"><a href="#L73">73</a></span>| <a id="T_Err" class="def" href="#T_Err">T_Err</a> Σ Γ B :
+<span class="ln" id="L74"><a href="#L74">74</a></span>    <a class="ref" href="Typing.v.html#okC">okC</a> ℓ B -&gt;
+<span class="ln" id="L75"><a href="#L75">75</a></span>    ℓ ∣ Σ ∣ Γ ⊢c <a class="ref" href="FP.sig.html#Err">Err</a> : B
+<span class="ln" id="L76"><a href="#L76">76</a></span>| <a id="T_Fix" class="def" href="#T_Fix">T_Fix</a> Σ Γ B M :
+<span class="ln" id="L77"><a href="#L77">77</a></span>    <a class="ref" href="Typing.v.html#okC">okC</a> ℓ B -&gt; ℓ ∣ Σ ∣ <a class="ref" href="FP.sig.html#TU">TU</a> B :: Γ ⊢c M : B -&gt;
+<span class="ln" id="L78"><a href="#L78">78</a></span>    ℓ ∣ Σ ∣ Γ ⊢c <a class="ref" href="FP.sig.html#Fix">Fix</a> B M : B
+<span class="ln" id="L79"><a href="#L79">79</a></span>| <a id="T_New" class="def" href="#T_New">T_New</a> Σ Γ A M B :
+<span class="ln" id="L80"><a href="#L80">80</a></span>    ℓ = <a class="ref" href="Typing.v.html#L_OSum">L_OSum</a> -&gt; ℓ ∣ Σ ∣ <a class="ref" href="FP.sig.html#TCase">TCase</a> A :: Γ ⊢c M : B -&gt;
+<span class="ln" id="L81"><a href="#L81">81</a></span>    ℓ ∣ Σ ∣ Γ ⊢c <a class="ref" href="FP.sig.html#New">New</a> A M : B
+<span class="ln" id="L82"><a href="#L82">82</a></span>| <a id="T_RecOSum" class="def" href="#T_RecOSum">T_RecOSum</a> Σ Γ s V M N A B :
+<span class="ln" id="L83"><a href="#L83">83</a></span>    ℓ = <a class="ref" href="Typing.v.html#L_OSum">L_OSum</a> -&gt; ℓ ∣ Σ ∣ Γ ⊢v s : <a class="ref" href="FP.sig.html#TCase">TCase</a> A -&gt; ℓ ∣ Σ ∣ Γ ⊢v V : <a class="ref" href="FP.sig.html#TOSum">TOSum</a> -&gt;
+<span class="ln" id="L84"><a href="#L84">84</a></span>    ℓ ∣ Σ ∣ A :: Γ ⊢c M : B -&gt; ℓ ∣ Σ ∣ Γ ⊢c N : B -&gt;
+<span class="ln" id="L85"><a href="#L85">85</a></span>    ℓ ∣ Σ ∣ Γ ⊢c <a class="ref" href="FP.sig.html#RecOSum">RecOSum</a> s V M N : B
+<span class="ln" id="L86"><a href="#L86">86</a></span>| <a id="T_Unpack" class="def" href="#T_Unpack">T_Unpack</a> Σ Γ V M A B :
+<span class="ln" id="L87"><a href="#L87">87</a></span>    <a class="ref" href="Typing.v.html#okC">okC</a> ℓ B -&gt; ℓ ∣ Σ ∣ Γ ⊢v V : <a class="ref" href="FP.sig.html#TEx">TEx</a> A -&gt;
+<span class="ln" id="L88"><a href="#L88">88</a></span>    ℓ ∣ shiftV Σ ∣ A :: shiftV Γ ⊢c M : ren_cty shift id B -&gt;
+<span class="ln" id="L89"><a href="#L89">89</a></span>    ℓ ∣ Σ ∣ Γ ⊢c <a class="ref" href="FP.sig.html#Unpack">Unpack</a> A B V M : B
+<span class="ln" id="L90"><a href="#L90">90</a></span><span class="kw">where</span> <span class="str">&quot;ℓ ∣ Σ ∣ Γ ⊢v V : A&quot;</span> := (<a class="ref" href="Typing.v.html#vtyped">vtyped</a> ℓ Σ Γ V A)
+<span class="ln" id="L91"><a href="#L91">91</a></span>  <span class="kw">and</span> <span class="str">&quot;ℓ ∣ Σ ∣ Γ ⊢c M : B&quot;</span> := (<a class="ref" href="Typing.v.html#ctyped">ctyped</a> ℓ Σ Γ M B).
+<span class="ln" id="L92"><a href="#L92">92</a></span>
+<span class="ln" id="L93"><a href="#L93">93</a></span><span class="kw">Scheme</span> <a id="vtyped_ind&#x27;" class="def" href="#vtyped_ind%27">vtyped_ind&#x27;</a> := Induction <span class="kw">for</span> <a class="ref" href="Typing.v.html#vtyped">vtyped</a> <span class="kw">Sort</span> <span class="kw">Prop</span>
+<span class="ln" id="L94"><a href="#L94">94</a></span>  <span class="kw">with</span> <a id="ctyped_ind&#x27;" class="def" href="#ctyped_ind%27">ctyped_ind&#x27;</a> := Induction <span class="kw">for</span> <a class="ref" href="Typing.v.html#ctyped">ctyped</a> <span class="kw">Sort</span> <span class="kw">Prop</span>.
+<span class="ln" id="L95"><a href="#L95">95</a></span><span class="kw">Combined</span> <span class="kw">Scheme</span> <a id="typed_ind" class="def" href="#typed_ind">typed_ind</a> from <a class="ref" href="Typing.v.html#vtyped_ind%27">vtyped_ind&#x27;</a>, <a class="ref" href="Typing.v.html#ctyped_ind%27">ctyped_ind&#x27;</a>.
+<span class="ln" id="L96"><a href="#L96">96</a></span>
+<span class="ln" id="L97"><a href="#L97">97</a></span><span class="com">(*</span><span class="com"> ---------- Renaming preserves typing ---------- *)</span>
+<span class="ln" id="L98"><a href="#L98">98</a></span>
+<span class="ln" id="L99"><a href="#L99">99</a></span><span class="kw">Lemma</span> <a id="okV_ren" class="def" href="#okV_ren">okV_ren</a> ℓ A ξv ξc : <a class="ref" href="Typing.v.html#okV">okV</a> ℓ A -&gt; <a class="ref" href="Typing.v.html#okV">okV</a> ℓ (ren_vty ξv ξc A).
+<span class="ln" id="L100"><a href="#L100">100</a></span><span class="kw">Proof</span>. <span class="tac">destruct</span> ℓ; <span class="tac">cbn</span>; [<span class="tac">rewrite</span> (proj1 pl_ren) | ]; <span class="tac">auto</span>. <span class="kw">Qed</span>.
+<span class="ln" id="L101"><a href="#L101">101</a></span>
+<span class="ln" id="L102"><a href="#L102">102</a></span><span class="kw">Lemma</span> <a id="okC_ren" class="def" href="#okC_ren">okC_ren</a> ℓ B ξv ξc : <a class="ref" href="Typing.v.html#okC">okC</a> ℓ B -&gt; <a class="ref" href="Typing.v.html#okC">okC</a> ℓ (ren_cty ξv ξc B).
+<span class="ln" id="L103"><a href="#L103">103</a></span><span class="kw">Proof</span>. <span class="tac">destruct</span> ℓ; <span class="tac">cbn</span>; [<span class="tac">rewrite</span> (proj2 pl_ren) | ]; <span class="tac">auto</span>. <span class="kw">Qed</span>.
+<span class="ln" id="L104"><a href="#L104">104</a></span>
+<span class="ln" id="L105"><a href="#L105">105</a></span><span class="kw">Lemma</span> <a id="ren_vinst" class="def" href="#ren_vinst">ren_vinst</a> ξv ξc B A :
+<span class="ln" id="L106"><a href="#L106">106</a></span>  ren_cty ξv ξc (vinst B A) = vinst (ren_cty (up_ren ξv) ξc B) (ren_vty ξv ξc A).
+<span class="ln" id="L107"><a href="#L107">107</a></span><span class="kw">Proof</span>.
+<span class="ln" id="L108"><a href="#L108">108</a></span>  <span class="tac">unfold</span> vinst. <span class="tac">rewrite</span> substRen_cty, renSubst_cty.
+<span class="ln" id="L109"><a href="#L109">109</a></span>  <span class="tac">apply</span> ext_cty; <span class="tac">intros</span> [|x]; <span class="tac">reflexivity</span>.
+<span class="ln" id="L110"><a href="#L110">110</a></span><span class="kw">Qed</span>.
+<span class="ln" id="L111"><a href="#L111">111</a></span>
+<span class="ln" id="L112"><a href="#L112">112</a></span><span class="kw">Lemma</span> <a id="ren_cinst" class="def" href="#ren_cinst">ren_cinst</a> ξv ξc B B&#x27; :
+<span class="ln" id="L113"><a href="#L113">113</a></span>  ren_cty ξv ξc (cinst B B&#x27;) = cinst (ren_cty ξv (up_ren ξc) B) (ren_cty ξv ξc B&#x27;).
+<span class="ln" id="L114"><a href="#L114">114</a></span><span class="kw">Proof</span>.
+<span class="ln" id="L115"><a href="#L115">115</a></span>  <span class="tac">unfold</span> cinst. <span class="tac">rewrite</span> substRen_cty, renSubst_cty.
+<span class="ln" id="L116"><a href="#L116">116</a></span>  <span class="tac">apply</span> ext_cty; <span class="tac">intros</span> [|x]; <span class="tac">reflexivity</span>.
+<span class="ln" id="L117"><a href="#L117">117</a></span><span class="kw">Qed</span>.
+<span class="ln" id="L118"><a href="#L118">118</a></span>
+<span class="ln" id="L119"><a href="#L119">119</a></span><span class="kw">Lemma</span> <a id="ren_einst" class="def" href="#ren_einst">ren_einst</a> ξv ξc A A&#x27; :
+<span class="ln" id="L120"><a href="#L120">120</a></span>  ren_vty ξv ξc (einst A A&#x27;) = einst (ren_vty (up_ren ξv) ξc A) (ren_vty ξv ξc A&#x27;).
+<span class="ln" id="L121"><a href="#L121">121</a></span><span class="kw">Proof</span>.
+<span class="ln" id="L122"><a href="#L122">122</a></span>  <span class="tac">unfold</span> einst. <span class="tac">rewrite</span> substRen_vty, renSubst_vty.
+<span class="ln" id="L123"><a href="#L123">123</a></span>  <span class="tac">apply</span> ext_vty; <span class="tac">intros</span> [|x]; <span class="tac">reflexivity</span>.
+<span class="ln" id="L124"><a href="#L124">124</a></span><span class="kw">Qed</span>.
+<span class="ln" id="L125"><a href="#L125">125</a></span>
+<span class="ln" id="L126"><a href="#L126">126</a></span><span class="kw">Lemma</span> <a id="ren_shiftC_up" class="def" href="#ren_shiftC_up">ren_shiftC_up</a> ξv ξc B :
+<span class="ln" id="L127"><a href="#L127">127</a></span>  ren_cty (up_ren ξv) ξc (ren_cty shift id B) = ren_cty shift id (ren_cty ξv ξc B).
+<span class="ln" id="L128"><a href="#L128">128</a></span><span class="kw">Proof</span>. <span class="tac">rewrite</span> !renRen_cty. <span class="tac">apply</span> extRen_cty; <span class="tac">reflexivity</span>. <span class="kw">Qed</span>.
+<span class="ln" id="L129"><a href="#L129">129</a></span>
+<span class="ln" id="L130"><a href="#L130">130</a></span><span class="kw">Lemma</span> <a id="map_ren_shiftV" class="def" href="#map_ren_shiftV">map_ren_shiftV</a> ξv ξc Γ :
+<span class="ln" id="L131"><a href="#L131">131</a></span>  map (ren_vty (up_ren ξv) ξc) (shiftV Γ) = shiftV (map (ren_vty ξv ξc) Γ).
+<span class="ln" id="L132"><a href="#L132">132</a></span><span class="kw">Proof</span>.
+<span class="ln" id="L133"><a href="#L133">133</a></span>  <span class="tac">unfold</span> shiftV. <span class="tac">rewrite</span> !map_map. <span class="tac">apply</span> map_ext. <span class="tac">intros</span> A.
+<span class="ln" id="L134"><a href="#L134">134</a></span>  <span class="tac">rewrite</span> !renRen_vty. <span class="tac">apply</span> extRen_vty; <span class="tac">reflexivity</span>.
+<span class="ln" id="L135"><a href="#L135">135</a></span><span class="kw">Qed</span>.
+<span class="ln" id="L136"><a href="#L136">136</a></span>
+<span class="ln" id="L137"><a href="#L137">137</a></span><span class="kw">Lemma</span> <a id="map_ren_shiftC" class="def" href="#map_ren_shiftC">map_ren_shiftC</a> ξv ξc Γ :
+<span class="ln" id="L138"><a href="#L138">138</a></span>  map (ren_vty ξv (up_ren ξc)) (shiftC Γ) = shiftC (map (ren_vty ξv ξc) Γ).
+<span class="ln" id="L139"><a href="#L139">139</a></span><span class="kw">Proof</span>.
+<span class="ln" id="L140"><a href="#L140">140</a></span>  <span class="tac">unfold</span> shiftC. <span class="tac">rewrite</span> !map_map. <span class="tac">apply</span> map_ext. <span class="tac">intros</span> A.
+<span class="ln" id="L141"><a href="#L141">141</a></span>  <span class="tac">rewrite</span> !renRen_vty. <span class="tac">apply</span> extRen_vty; <span class="tac">reflexivity</span>.
+<span class="ln" id="L142"><a href="#L142">142</a></span><span class="kw">Qed</span>.
+<span class="ln" id="L143"><a href="#L143">143</a></span>
+<span class="ln" id="L144"><a href="#L144">144</a></span><span class="kw">Ltac</span> <a id="unfold_ups" class="def" href="#unfold_ups">unfold_ups</a> :=
+<span class="ln" id="L145"><a href="#L145">145</a></span>  <span class="tac">unfold</span> upRen_vty_vty, upRen_vty_cty, upRen_cty_vty, upRen_cty_cty,
+<span class="ln" id="L146"><a href="#L146">146</a></span>         upRen_vty_vl, upRen_cty_vl, upRen_vl_vty, upRen_vl_cty, upRen_vl_vl.
+<span class="ln" id="L147"><a href="#L147">147</a></span>
+<span class="ln" id="L148"><a href="#L148">148</a></span><span class="com">(*</span><span class="com"> rename type variables by ξv, ξc and term variables by ξx;
+</span><span class="ln" id="L149"><a href="#L149">149</a></span><span class="com">   Δ must give ξx x the renamed type of x *)</span>
+<span class="ln" id="L150"><a href="#L150">150</a></span><span class="kw">Definition</span> <a id="ren_ok" class="def" href="#ren_ok">ren_ok</a> (ξv ξc ξx : <a class="ref" href="FP.sig.html#nat">nat</a> -&gt; <a class="ref" href="FP.sig.html#nat">nat</a>) (Γ Δ : list <a class="ref" href="FP.sig.html#vty">vty</a>) : <span class="kw">Prop</span> :=
+<span class="ln" id="L151"><a href="#L151">151</a></span>  <span class="kw">forall</span> x, nth_error Δ (ξx x) = option_map (ren_vty ξv ξc) (nth_error Γ x).
+<span class="ln" id="L152"><a href="#L152">152</a></span>
+<span class="ln" id="L153"><a href="#L153">153</a></span><span class="kw">Lemma</span> <a id="ren_ok_cons" class="def" href="#ren_ok_cons">ren_ok_cons</a> ξv ξc ξx Γ Δ A :
+<span class="ln" id="L154"><a href="#L154">154</a></span>  <a class="ref" href="Typing.v.html#ren_ok">ren_ok</a> ξv ξc ξx Γ Δ -&gt; <a class="ref" href="Typing.v.html#ren_ok">ren_ok</a> ξv ξc (up_ren ξx) (A :: Γ) (ren_vty ξv ξc A :: Δ).
+<span class="ln" id="L155"><a href="#L155">155</a></span><span class="kw">Proof</span>. <span class="tac">intros</span> H [|x]; [<span class="tac">reflexivity</span> | <span class="tac">apply</span> H]. <span class="kw">Qed</span>.
+<span class="ln" id="L156"><a href="#L156">156</a></span>
+<span class="ln" id="L157"><a href="#L157">157</a></span><span class="kw">Lemma</span> <a id="ren_ok_shiftV" class="def" href="#ren_ok_shiftV">ren_ok_shiftV</a> ξv ξc ξx Γ Δ :
+<span class="ln" id="L158"><a href="#L158">158</a></span>  <a class="ref" href="Typing.v.html#ren_ok">ren_ok</a> ξv ξc ξx Γ Δ -&gt; <a class="ref" href="Typing.v.html#ren_ok">ren_ok</a> (up_ren ξv) ξc ξx (shiftV Γ) (shiftV Δ).
+<span class="ln" id="L159"><a href="#L159">159</a></span><span class="kw">Proof</span>.
+<span class="ln" id="L160"><a href="#L160">160</a></span>  <span class="tac">intros</span> H x. <span class="tac">unfold</span> shiftV. <span class="tac">rewrite</span> !nth_error_map, H.
+<span class="ln" id="L161"><a href="#L161">161</a></span>  <span class="tac">destruct</span> (nth_error Γ x); [<span class="tac">cbn</span> | <span class="tac">reflexivity</span>].
+<span class="ln" id="L162"><a href="#L162">162</a></span>  <span class="tac">f_equal</span>. <span class="tac">rewrite</span> !renRen_vty. <span class="tac">apply</span> extRen_vty; <span class="tac">reflexivity</span>.
+<span class="ln" id="L163"><a href="#L163">163</a></span><span class="kw">Qed</span>.
+<span class="ln" id="L164"><a href="#L164">164</a></span>
+<span class="ln" id="L165"><a href="#L165">165</a></span><span class="kw">Lemma</span> <a id="ren_ok_shiftC" class="def" href="#ren_ok_shiftC">ren_ok_shiftC</a> ξv ξc ξx Γ Δ :
+<span class="ln" id="L166"><a href="#L166">166</a></span>  <a class="ref" href="Typing.v.html#ren_ok">ren_ok</a> ξv ξc ξx Γ Δ -&gt; <a class="ref" href="Typing.v.html#ren_ok">ren_ok</a> ξv (up_ren ξc) ξx (shiftC Γ) (shiftC Δ).
+<span class="ln" id="L167"><a href="#L167">167</a></span><span class="kw">Proof</span>.
+<span class="ln" id="L168"><a href="#L168">168</a></span>  <span class="tac">intros</span> H x. <span class="tac">unfold</span> shiftC. <span class="tac">rewrite</span> !nth_error_map, H.
+<span class="ln" id="L169"><a href="#L169">169</a></span>  <span class="tac">destruct</span> (nth_error Γ x); [<span class="tac">cbn</span> | <span class="tac">reflexivity</span>].
+<span class="ln" id="L170"><a href="#L170">170</a></span>  <span class="tac">f_equal</span>. <span class="tac">rewrite</span> !renRen_vty. <span class="tac">apply</span> extRen_vty; <span class="tac">reflexivity</span>.
+<span class="ln" id="L171"><a href="#L171">171</a></span><span class="kw">Qed</span>.
+<span class="ln" id="L172"><a href="#L172">172</a></span>
+<span class="ln" id="L173"><a href="#L173">173</a></span><span class="kw">Lemma</span> <a id="typed_ren" class="def" href="#typed_ren">typed_ren</a> ℓ :
+<span class="ln" id="L174"><a href="#L174">174</a></span>  (<span class="kw">forall</span> Σ Γ V A, ℓ ∣ Σ ∣ Γ ⊢v V : A -&gt; <span class="kw">forall</span> ξv ξc ξx Δ, <a class="ref" href="Typing.v.html#ren_ok">ren_ok</a> ξv ξc ξx Γ Δ -&gt;
+<span class="ln" id="L175"><a href="#L175">175</a></span>     ℓ ∣ map (ren_vty ξv ξc) Σ ∣ Δ ⊢v ren_vl ξv ξc ξx V : ren_vty ξv ξc A) /\
+<span class="ln" id="L176"><a href="#L176">176</a></span>  (<span class="kw">forall</span> Σ Γ M B, ℓ ∣ Σ ∣ Γ ⊢c M : B -&gt; <span class="kw">forall</span> ξv ξc ξx Δ, <a class="ref" href="Typing.v.html#ren_ok">ren_ok</a> ξv ξc ξx Γ Δ -&gt;
+<span class="ln" id="L177"><a href="#L177">177</a></span>     ℓ ∣ map (ren_vty ξv ξc) Σ ∣ Δ ⊢c ren_cm ξv ξc ξx M : ren_cty ξv ξc B).
+<span class="ln" id="L178"><a href="#L178">178</a></span><span class="kw">Proof</span>.
+<span class="ln" id="L179"><a href="#L179">179</a></span>  <span class="tac">apply</span> <a class="ref" href="Typing.v.html#typed_ind">typed_ind</a>; <span class="tac">intros</span>; <span class="tac">cbn</span>; <a class="ref" href="Typing.v.html#unfold_ups">unfold_ups</a>.
+<span class="ln" id="L180"><a href="#L180">180</a></span>  - <span class="tac">constructor</span>. <span class="tac">rewrite</span> H, e. <span class="tac">reflexivity</span>.
+<span class="ln" id="L181"><a href="#L181">181</a></span>  - <span class="tac">constructor</span>.
+<span class="ln" id="L182"><a href="#L182">182</a></span>  - <span class="tac">constructor</span>.
+<span class="ln" id="L183"><a href="#L183">183</a></span>  - <span class="tac">constructor</span>; <span class="tac">auto</span>.
+<span class="ln" id="L184"><a href="#L184">184</a></span>  - <span class="tac">constructor</span>; <span class="tac">auto</span>.
+<span class="ln" id="L185"><a href="#L185">185</a></span>  - <span class="tac">econstructor</span>; <span class="tac">eauto</span>.
+<span class="ln" id="L186"><a href="#L186">186</a></span>  - <span class="tac">constructor</span>; [<span class="tac">assumption</span> |]. <span class="tac">rewrite</span> nth_error_map, e0. <span class="tac">reflexivity</span>.
+<span class="ln" id="L187"><a href="#L187">187</a></span>  - <span class="tac">apply</span> <a class="ref" href="Typing.v.html#T_Pack">T_Pack</a>; [<span class="tac">apply</span> <a class="ref" href="Typing.v.html#okV_ren">okV_ren</a>; <span class="tac">assumption</span> |]. <span class="tac">pose</span> proof (H _ _ _ _ H0) <span class="kw">as</span> HV.
+<span class="ln" id="L188"><a href="#L188">188</a></span>    <span class="tac">rewrite</span> <a class="ref" href="Typing.v.html#ren_einst">ren_einst</a> <span class="kw">in</span> HV. <span class="tac">exact</span> HV.
+<span class="ln" id="L189"><a href="#L189">189</a></span>  - <span class="tac">constructor</span>. <span class="tac">exact</span> (H _ _ _ _ H0).
+<span class="ln" id="L190"><a href="#L190">190</a></span>  - <span class="tac">constructor</span>; [<span class="tac">apply</span> <a class="ref" href="Typing.v.html#okV_ren">okV_ren</a>; <span class="tac">assumption</span> |]. <span class="tac">apply</span> H, <a class="ref" href="Typing.v.html#ren_ok_cons">ren_ok_cons</a>, H0.
+<span class="ln" id="L191"><a href="#L191">191</a></span>  - <span class="tac">econstructor</span>; <span class="tac">eauto</span>.
+<span class="ln" id="L192"><a href="#L192">192</a></span>  - <span class="tac">constructor</span>. <span class="tac">rewrite</span> &lt;- <a class="ref" href="Typing.v.html#map_ren_shiftV">map_ren_shiftV</a>. <span class="tac">apply</span> H, <a class="ref" href="Typing.v.html#ren_ok_shiftV">ren_ok_shiftV</a>, H0.
+<span class="ln" id="L193"><a href="#L193">193</a></span>  - <span class="tac">rewrite</span> <a class="ref" href="Typing.v.html#ren_vinst">ren_vinst</a>. <span class="tac">constructor</span>; [<span class="tac">apply</span> <a class="ref" href="Typing.v.html#okV_ren">okV_ren</a>; <span class="tac">assumption</span> |]. <span class="tac">exact</span> (H _ _ _ _ H0).
+<span class="ln" id="L194"><a href="#L194">194</a></span>  - <span class="tac">constructor</span>. <span class="tac">rewrite</span> &lt;- <a class="ref" href="Typing.v.html#map_ren_shiftC">map_ren_shiftC</a>. <span class="tac">apply</span> H, <a class="ref" href="Typing.v.html#ren_ok_shiftC">ren_ok_shiftC</a>, H0.
+<span class="ln" id="L195"><a href="#L195">195</a></span>  - <span class="tac">rewrite</span> <a class="ref" href="Typing.v.html#ren_cinst">ren_cinst</a>. <span class="tac">constructor</span>; [<span class="tac">apply</span> <a class="ref" href="Typing.v.html#okC_ren">okC_ren</a>; <span class="tac">assumption</span> |]. <span class="tac">exact</span> (H _ _ _ _ H0).
+<span class="ln" id="L196"><a href="#L196">196</a></span>  - <span class="tac">constructor</span>; <span class="tac">auto</span>.
+<span class="ln" id="L197"><a href="#L197">197</a></span>  - <span class="tac">econstructor</span>; [<span class="tac">exact</span> (H _ _ _ _ H1) |]. <span class="tac">apply</span> H0, <a class="ref" href="Typing.v.html#ren_ok_cons">ren_ok_cons</a>, <a class="ref" href="Typing.v.html#ren_ok_cons">ren_ok_cons</a>, H1.
+<span class="ln" id="L198"><a href="#L198">198</a></span>  - <span class="tac">constructor</span>. <span class="tac">exact</span> (H _ _ _ _ H0).
+<span class="ln" id="L199"><a href="#L199">199</a></span>  - <span class="tac">constructor</span>. <span class="tac">apply</span> <a class="ref" href="Typing.v.html#okC_ren">okC_ren</a>; <span class="tac">assumption</span>.
+<span class="ln" id="L200"><a href="#L200">200</a></span>  - <span class="tac">constructor</span>; [<span class="tac">apply</span> <a class="ref" href="Typing.v.html#okC_ren">okC_ren</a>; <span class="tac">assumption</span> |]. <span class="tac">apply</span> (H _ _ _ _ (<a class="ref" href="Typing.v.html#ren_ok_cons">ren_ok_cons</a> _ _ _ _ _ (<a class="ref" href="FP.sig.html#TU">TU</a> B) H0)).
+<span class="ln" id="L201"><a href="#L201">201</a></span>  - <span class="tac">constructor</span>; [<span class="tac">assumption</span> |]. <span class="tac">apply</span> (H _ _ _ _ (<a class="ref" href="Typing.v.html#ren_ok_cons">ren_ok_cons</a> _ _ _ _ _ (<a class="ref" href="FP.sig.html#TCase">TCase</a> A) H0)).
+<span class="ln" id="L202"><a href="#L202">202</a></span>  - <span class="tac">econstructor</span>; [<span class="tac">assumption</span> | <span class="tac">eauto</span> | <span class="tac">eauto</span> | | <span class="tac">eauto</span>]. <span class="tac">apply</span> H1, <a class="ref" href="Typing.v.html#ren_ok_cons">ren_ok_cons</a>; <span class="tac">assumption</span>.
+<span class="ln" id="L203"><a href="#L203">203</a></span>  - <span class="tac">apply</span> <a class="ref" href="Typing.v.html#T_Unpack">T_Unpack</a> <span class="kw">with</span> (A := ren_vty (up_ren ξv) ξc A); [<span class="tac">apply</span> <a class="ref" href="Typing.v.html#okC_ren">okC_ren</a>; <span class="tac">assumption</span> | <span class="tac">exact</span> (H _ _ _ _ H1) |].
+<span class="ln" id="L204"><a href="#L204">204</a></span>    <span class="tac">rewrite</span> &lt;- <a class="ref" href="Typing.v.html#ren_shiftC_up">ren_shiftC_up</a>, &lt;- <a class="ref" href="Typing.v.html#map_ren_shiftV">map_ren_shiftV</a>.
+<span class="ln" id="L205"><a href="#L205">205</a></span>    <span class="tac">apply</span> H0, <a class="ref" href="Typing.v.html#ren_ok_cons">ren_ok_cons</a>, <a class="ref" href="Typing.v.html#ren_ok_shiftV">ren_ok_shiftV</a>, H1.
+<span class="ln" id="L206"><a href="#L206">206</a></span><span class="kw">Qed</span>.
+<span class="ln" id="L207"><a href="#L207">207</a></span>
+<span class="ln" id="L208"><a href="#L208">208</a></span><span class="com">(*</span><span class="com"> ---------- The two languages ---------- *)</span>
+<span class="ln" id="L209"><a href="#L209">209</a></span>
+<span class="ln" id="L210"><a href="#L210">210</a></span><span class="com">(*</span><span class="com"> L: no case names are ever allocated *)</span>
+<span class="ln" id="L211"><a href="#L211">211</a></span><span class="kw">Notation</span> <span class="str">&quot;Γ ⊢L_v V : A&quot;</span> := (<a class="ref" href="Typing.v.html#vtyped">vtyped</a> <a class="ref" href="Typing.v.html#L">L</a> [] Γ V A) (<span class="kw">at</span> <span class="kw">level</span> 70, V <span class="kw">at</span> next <span class="kw">level</span>).
+<span class="ln" id="L212"><a href="#L212">212</a></span><span class="kw">Notation</span> <span class="str">&quot;Γ ⊢L_c M : B&quot;</span> := (<a class="ref" href="Typing.v.html#ctyped">ctyped</a> <a class="ref" href="Typing.v.html#L">L</a> [] Γ M B) (<span class="kw">at</span> <span class="kw">level</span> 70, M <span class="kw">at</span> next <span class="kw">level</span>).
+<span class="ln" id="L213"><a href="#L213">213</a></span><span class="com">(*</span><span class="com"> L_OSum, with the allocated names Σ *)</span>
+<span class="ln" id="L214"><a href="#L214">214</a></span><span class="kw">Notation</span> <span class="str">&quot;Σ ∣ Γ ⊢L_OSum_v V : A&quot;</span> := (<a class="ref" href="Typing.v.html#vtyped">vtyped</a> <a class="ref" href="Typing.v.html#L_OSum">L_OSum</a> Σ Γ V A) (<span class="kw">at</span> <span class="kw">level</span> 70, Γ <span class="kw">at</span> next <span class="kw">level</span>, V <span class="kw">at</span> next <span class="kw">level</span>).
+<span class="ln" id="L215"><a href="#L215">215</a></span><span class="kw">Notation</span> <span class="str">&quot;Σ ∣ Γ ⊢L_OSum_c M : B&quot;</span> := (<a class="ref" href="Typing.v.html#ctyped">ctyped</a> <a class="ref" href="Typing.v.html#L_OSum">L_OSum</a> Σ Γ M B) (<span class="kw">at</span> <span class="kw">level</span> 70, Γ <span class="kw">at</span> next <span class="kw">level</span>, M <span class="kw">at</span> next <span class="kw">level</span>).
+</pre></main></body></html>
